@@ -4,6 +4,7 @@ import { W, H, MAX_STROKES, addPoint, clamp, clone, history, matches, nearest, n
 import { drawGrid, drawWarped } from './lib/warp.mjs';
 import { loadImage, rejectFile } from './image.js';
 import { initHobby } from './hobby.js';
+import { initGallery } from './gallery.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas');
@@ -259,7 +260,7 @@ async function generate() {
     state.cycle = pingPong(body.frames);
     state.frame = 0;
     state.loading = false; // dirty stays: generating is not saving (preset still asks first)
-    setStatus(`${body.frames.length} frames · ${state.easing} · playing`);
+    setStatus(`${body.frames.length - 2} in-betweens · ${state.easing} · playing`);
     play();
   } catch {
     if (id === state.req) fail("Couldn't reach the server. Your drawings are safe.");
@@ -343,6 +344,7 @@ async function useImage(src, label, retry = null) {
     state.req++;
     if (state.image?.url) URL.revokeObjectURL(state.image.url);
     image.url = blob ? src : null;
+    image.label = label;
     Object.assign(state, {
       image, a: clone(image.rest), b: clone(image.rest), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
       loading: false, dirty: false, scrubbing: false, sel: 0,
@@ -394,6 +396,9 @@ async function exportGif() {
     setTimeout(() => URL.revokeObjectURL(url), 10000);
     state.retry = null;
     setStatus(`GIF saved: ${frames.length} frames, ${W}×${H}, loops forever`);
+    // S13: the gallery keeps a private copy in this browser.
+    const title = state.image ? state.image.label[0].toUpperCase() + state.image.label.slice(1) : 'Drawing';
+    document.dispatchEvent(new CustomEvent('frameflow:export', { detail: { gif, title } }));
   } catch {
     state.retry = exportGif;
     setStatus("Couldn't make the GIF. Your animation is safe.", 'error');
@@ -405,4 +410,5 @@ async function exportGif() {
 $('download').onclick = exportGif;
 
 initHobby({ state, useImage, generate, invalidate, setEasing });
+initGallery();
 sync();
