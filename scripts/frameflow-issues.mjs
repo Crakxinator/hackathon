@@ -5,10 +5,10 @@ import assert from 'node:assert/strict';
 
 const [wave='1',flag] = process.argv.slice(2);
 const rows = readFileSync('docs/C_CREATING.md','utf8').split(/\r?\n/)
-  .filter(s=>/^\| (1|ui|integration|export) \|/.test(s))
+  .filter(s=>/^\| (1|ui|integration|export|image|image-ui) \|/.test(s))
   .map(s=>s.split('|').slice(1,-1).map(c=>c.trim()));
 const contracts = readFileSync('docs/B_DEVELOPING.md','utf8');
-const folders = {'claude-api':['backend/core/','docs/'],'claude-pro':['frontend/','docs/wireframes.md'],
+const folders = {'claude-api':['backend/core/','docs/','frontend/lib/warp'],'claude-pro':['frontend/','docs/wireframes.md'],
   'codex-pro':['backend/routes/','backend/models/','tests/backend/'],'codex-free':['tests/spec/','seed/','README.md']};
 const tasks = rows.map(([phase,agent,ids,title,files,done,time])=>{
   assert.ok(ids.split(' ').every(id=>contracts.includes('| '+id+' |')));
@@ -22,7 +22,7 @@ assert.equal(new Set(tasks.filter(t=>t.phase==='1').map(t=>t.agent)).size,4);
 const selected = wave==='scaffold' ? [{agent:'claude-api',title:'FrameFlow | Kickoff and scaffold',
   body:'Serves S1 S2 S3 S4 S5 S6 S7. Files: docs, scripts, package.json, AGENTS.md, CI, .env.example and .claude/settings.json. Done when: contracts, work queue, run commands and passing scaffold checks are on main.'}]
   : tasks.filter(t=>t.phase===wave);
-assert.ok(selected.length,'Choose scaffold, 1, ui, integration or export');
+assert.ok(selected.length,'Choose scaffold, 1, ui, integration, export, image or image-ui');
 if (flag !== '--publish') {
   for (const t of selected) console.log(t.agent,t.title,'\n'+t.body);
 } else {
