@@ -15,6 +15,9 @@ Each row is one GitHub issue. Publish wave 1 after the scaffold merges. Publish 
 | integration | claude-pro | S1 S2 S3 S4 S5 | Connect and rehearse live playback | frontend/ | Remove mocks. Complete timed demo against real endpoint and document browser checks in PR. | 20m | [ ] |
 | integration | codex-free | S2 S3 S5 | Add black-box spec checks | tests/spec/test_S2_S3_S5.test.mjs | Import makeServer from scripts/server.mjs on a random local port. Assert the contract examples, preset, easing, bad inputs and 413. Close server after tests. | 20m | [ ] |
 | export | claude-pro | S6 | Export looping GIF | frontend/ | Download a playable 640 by 480 GIF with the same ping-pong sequence. Verify offline. | 40m | [ ] |
+| image | claude-api | S8 | Warp module | frontend/lib/warp.mjs and frontend/lib/warp.test.mjs | Export makeGrid and drawWarped per contract. Test grid shape, limits and exact affine corner mapping. | 30m | [ ] |
+| image | codex-free | S8 | Sample image | seed/sample.svg and tests/spec/test_S8_sample.test.mjs | A colourful SVG butterfly with filled wings, under 50 KB, 400×300 viewBox. Test it is valid SVG served at /seed/sample.svg. | 20m | [ ] |
+| image-ui | claude-pro | S8 | Image mode in the studio | frontend/ | Upload and sample buttons, grid overlay, drag in B, warped playback and GIF. Starts after export merges (same editor.js). | 90m | [ ] |
 
 ## ii–iii. Coordination
 Clock times are unconfirmed. QA 1 halfway, feature freeze before QA 2, then bugs, polish and demo recording only. At each QA create independent review issues per D. Pin the summary and link each published issue there. Defer S7 until the main demo works.
