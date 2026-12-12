@@ -11,8 +11,17 @@
 | S6 | Should | Download a looping 640×480 GIF of the preview that opens offline and includes both endpoints. |
 | S7 | Could | Toggle a translucent view of A while editing B. The ghost never appears in export. |
 
-## ii–iii. Choice
-Independent drawings require finding corresponding strokes and handling missing or reversed strokes. Pixel crossfades risk double outlines. Duplicate-and-edit gives each vertex a stable partner, so the midpoint is testable and predictable (S1–S3). Limit v1 to matched poses. Tell users how to edit B.
+## ii. Range of ideas
+| Idea | Approach / stack | Pros | Cons | Spec fit |
+|---|---|---|---|---|
+| 1. Pixel crossfade | Blend the two drawings' pixels frame by frame (Canvas only) | Trivial to build, works on any two images | Double outlines, nothing actually moves, easing barely visible | Fails S3 (motion) and the demo |
+| 2. Automatic stroke matching | User draws A and B independently. Server pairs strokes and resamples points (nearest centroid + arc-length resampling) | Most flexible: any two drawings | Ambiguous matches, reversed or missing strokes, unpredictable midpoint, hard to test in a hackathon | Risks S2 correctness and S5 (what counts as an invalid pair?) |
+| 3. Duplicate-and-edit (chosen) | Draw A, duplicate to B, drag B's points. Server interpolates matched vertices (Node, plain Canvas) | Every vertex has a stable partner. Exact, testable midpoint and easing. Fast | Cannot add or remove strokes in B. Users must learn to edit the copy | Meets S1–S5 directly. S6 and S7 unaffected |
+
+Backend feasibility of idea 3 was confirmed by Codex Pro's route (#5): all limits are enforced at the route, so the core stays a pure function.
+
+## iii. Chosen design
+Idea 3. It is the only option where S2 and S3 have exact, automatable pass conditions (the contract example, quarter frame 16 vs 10). It removes the step that A iii shows frustrates beginners in existing tools: manual point correspondence. It is also the least risky to finish by the freeze with four agents working in parallel. Idea 2 is the natural v2 once matched poses are proven. Tell users how to edit B.
 
 ## iv. Architecture
 ```mermaid
