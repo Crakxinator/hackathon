@@ -21,5 +21,12 @@ export async function loadImage(src) {
   img.src = src;
   await img.decode();
   const box = fitBox(...imageSize(img.naturalWidth, img.naturalHeight));
-  return { img, box, rest: makeGrid(...box) };
+  // Flatten onto white once: drawWarped overlaps triangles by 1 px, so semi-transparent pixels drawn twice
+  // would show faint grid lines. Drawn at its on-screen size, so SVGs stay sharp and big photos stay small.
+  const flat = Object.assign(document.createElement('canvas'), { width: Math.ceil(box[2]), height: Math.ceil(box[3]) });
+  const c = flat.getContext('2d');
+  c.fillStyle = '#fff';
+  c.fillRect(0, 0, flat.width, flat.height);
+  c.drawImage(img, 0, 0, flat.width, flat.height);
+  return { img: flat, box, rest: makeGrid(...box) };
 }

@@ -3,6 +3,7 @@
   --muted: #6d6a73; --radius: 10px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; } /* sections are display:flex, which would beat the hidden attribute */
 body { margin: 0; color: var(--ink); background: var(--paper); min-height: 100vh; }
 /* faint woven background: two crossing stripe sets */
 body::before {
@@ -35,6 +36,13 @@ button.primary:hover:not(:disabled) { background: #c25321; }
 .seg label { border: 1px solid var(--line); border-radius: 8px; padding: 6px; cursor: pointer; font-size: 14px; }
 .seg label:has(input:checked) { border-color: var(--accent-2); color: var(--accent-2); font-weight: 600; }
 .seg input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+select { font: inherit; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+select:focus-visible, .learn:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.learn article { border-top: 1px solid var(--line); padding-top: 8px; }
+.learn h3 { margin: 0 0 4px; font-size: 15px; }
+.learn p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
+.learn .meta { white-space: normal; }
 .check { display: flex; gap: 6px; align-items: center; font-size: 14px; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
 output { font-weight: 700; color: var(--accent); }
