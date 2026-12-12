@@ -103,7 +103,9 @@ function sync() {
   render();
 }
 
-function stop() { clearInterval(state.timer); state.timer = null; }
+// Swap only the '· playing' / '· paused' tail, so error messages stay untouched (S3).
+const playLabel = (on) => { $('status').textContent = $('status').textContent.replace(/· (playing|paused)$/, `· ${on ? 'playing' : 'paused'}`); };
+function stop() { clearInterval(state.timer); state.timer = null; playLabel(false); }
 
 // Any edit after generating: clear frames, stop playback, ignore in-flight responses.
 function invalidate() {
@@ -271,6 +273,7 @@ function play() {
     $('frameOut').textContent = `frame ${state.frame + 1}/${state.cycle.length}`;
     render();
   }, 1000 / FPS);
+  playLabel(true);
   sync();
 }
 $('play').onclick = () => {
