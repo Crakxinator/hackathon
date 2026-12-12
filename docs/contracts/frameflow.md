@@ -27,3 +27,9 @@ Content-Type application/json. Example with one line moving right.
 - A = the rest grid (the image undistorted). B = a copy of A with points dragged. POST /api/tween exactly as above; each returned frame is a grid.
 - frontend/lib/warp.mjs exports makeGrid(x, y, w, h, cols, rows) → pose and drawWarped(ctx, image, box, rest, grid): splits every cell into two triangles and maps the image from the rest grid onto the frame grid with an affine transform per triangle. Rendering is client-side only. The image is never sent to the server.
 - Playback, ping-pong, scrubber and GIF export use the same frames, drawn with drawWarped instead of strokes.
+
+## Hobby features (S9–S13): no API change
+- frontend/lib/motions.mjs exports MOTIONS (names: sway, breathe, wave, flutter) and applyMotion(rest, name) → a new pose B with the same ids and point counts as rest, every point clamped to 640×480. The studio then POSTs /api/tween as usual.
+- Craft samples live in seed/crafts/*.svg and are served at /seed/crafts/<name>.svg.
+- frontend/lib/gif.mjs keeps encodeGif(frames, {width, height, delayCs, loop}); only the palette changes (S11).
+- The gallery (S13) uses localStorage only. Nothing new is sent to the server.

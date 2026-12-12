@@ -11,6 +11,11 @@
 | S6 | Open downloaded GIF offline, verify 640×480, both poses and a repeating 50-frame default cycle. |
 | S7 | Toggle the ghost in B and compare exported frames with it enabled and disabled. Expect identical exports visually. |
 | S8 | Load the sample image and upload a real PNG. Drag 3 grid points in B, generate 24 smooth. Pass if the image visibly deforms between the poses with no seams or gaps between triangles, the first and last frames match A and B, playback holds 12 fps, the exported GIF shows the warped image, and the network tab shows no image upload. Unit tests: makeGrid shape and limits, affine maps triangle corners exactly. |
+| S9 | Load a craft sample, click each motion. Pass if each plays within 10 s of the click, looks like its name (a person can say which one it is), and unit tests show every preset stays in bounds and passes the API validator. |
+| S10 | Click each craft sample. Pass if all 4 load in image mode, look like their craft, are under 50 KB and contain no scripts or external references (spec test). |
+| S11 | Export a GIF of the watercolour sample and of a photo. Pass if no visible banding in smooth gradients (compare with the 3-3-2 export) and white stays exactly white. Unit round-trip test passes. |
+| S12 | Click each lesson. Pass if it loads, plays and explains the principle in at most 2 sentences, and a first-time user can say what slow in and out means afterwards. |
+| S13 | Export 2 GIFs, reload the page. Pass if both appear in the gallery and re-download, nothing is sent to the server, and the daily prompt shows. |
 
 ## ii. Independent results
 ### QA 1 — core and frontend (#37)

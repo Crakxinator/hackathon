@@ -11,6 +11,11 @@
 | S6 | Should | Download a looping 640×480 GIF of the preview that opens offline and includes both endpoints. |
 | S7 | Could | Toggle a translucent view of A while editing B. The ghost never appears in export. |
 | S8 | Must | Image mode: upload a PNG, JPG or SVG (or load the sample image). A control grid appears over it. Dragging grid points in B and generating animates the image itself between the poses, with the same playback, easing and GIF export as drawings. 24 inbetweens play at 12 fps. The image never leaves the browser. |
+| S9 | Must | Motion presets for images: one click applies Sway, Breathe, Wave or Flutter to the control grid (pose B) and generates, so a hobbyist with no animation skill gets a living loop in under 10 s. Presets keep every point inside 640×480 and pass the API validator. |
+| S10 | Must | Craft samples: one click loads one of 4 illustrated hobby crafts (woven basket, knitted scarf, watercolour, clay pot) in image mode, each under 50 KB, no external references. |
+| S11 | Should | GIF palette fits each animation: exported GIFs of photos and gradients show no visible colour banding (palette built from the frames' own colours, white stays exact). |
+| S12 | Should | Learn panel: 3 one-click mini lessons (slow in and out, arcs, squash and stretch). Each loads an example, plays it and explains the principle in at most 2 sentences. |
+| S13 | Could | Keep going: the last 12 exported animations appear in a private gallery stored only in this browser (no account), and a daily prompt suggests a hobby-friendly idea. |
 
 ## ii. Range of ideas
 | Idea | Approach / stack | Pros | Cons | Spec fit |

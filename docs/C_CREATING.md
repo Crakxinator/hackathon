@@ -18,6 +18,11 @@ Each row is one GitHub issue. Publish wave 1 after the scaffold merges. Publish 
 | image | claude-api | S8 | Warp module | frontend/lib/warp.mjs and frontend/lib/warp.test.mjs | Export makeGrid and drawWarped per contract. Test grid shape, limits and exact affine corner mapping. | 30m | [ ] |
 | image | codex-free | S8 | Sample image | seed/sample.svg and tests/spec/test_S8_sample.test.mjs | A colourful SVG butterfly with filled wings, under 50 KB, 400×300 viewBox. Test it is valid SVG served at /seed/sample.svg. | 20m | [ ] |
 | image-ui | claude-pro | S8 | Image mode in the studio | frontend/ | Upload and sample buttons, grid overlay, drag in B, warped playback and GIF. Starts after export merges (same editor.js). | 90m | [ ] |
+| hobby | claude-api | S9 | Motion presets module | frontend/lib/motions.mjs and frontend/lib/motions.test.mjs | Export MOTIONS and applyMotion(rest, name) returning pose B for Sway, Breathe, Wave, Flutter. Test bounds, shape and validator. | 45m | [ ] |
+| hobby | codex-free | S10 | Craft sample images | seed/crafts/basket.svg, seed/crafts/knit.svg, seed/crafts/watercolour.svg, seed/crafts/pot.svg and tests/spec/test_S10_crafts.test.mjs | Four colourful illustrations, 400×300 viewBox, under 50 KB each, no scripts or external refs. Test each is served and valid. | 40m | [ ] |
+| hobby | codex-pro | S11 | Adaptive GIF palette | frontend/lib/gif.mjs and frontend/lib/gif.test.mjs | Build a palette from the frames (e.g. median cut, up to 256 colours, white exact) instead of the fixed 3-3-2 palette. Keep the API. Round-trip and banding tests. | 60m | [ ] |
+| hobby-ui | claude-pro | S9 S10 S12 | Hobby studio UI: motions, crafts, learn | frontend/ | Motion buttons in image mode (calls applyMotion then Generate), a craft sample picker, a Learn panel with 3 lessons. Starts when S9 and S10 merge. | 90m | [ ] |
+| hobby-ui2 | claude-pro | S13 | Gallery and daily prompt | frontend/ | localStorage gallery of the last 12 exports (thumbnails, re-download), daily prompt from a list. After hobby-ui. | 60m | [ ] |
 
 ## ii–iii. Coordination
 Clock times are unconfirmed. QA 1 halfway, feature freeze before QA 2, then bugs, polish and demo recording only. At each QA create independent review issues per D. Pin the summary and link each published issue there. Defer S7 until the main demo works.
