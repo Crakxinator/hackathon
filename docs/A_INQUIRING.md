@@ -1,7 +1,11 @@
 # FrameFlow | A · Inquiring
 
 ## i. Need
-A hobby animator can draw the two extremes of a butterfly wingbeat yet still need dozens of drawings to see how the motion feels. In studio practice, key animators draw the main poses and inbetweeners draw the frames between them, which is the labour-intensive part ([Inbetweening](https://en.wikipedia.org/wiki/Inbetweening)). Even animating "on twos" at 24 fps means 12 unique drawings per second ([iD Tech](https://www.idtech.com/blog/what-does-animating-on-ones-twos-and-threes-mean)). Timing matters as much as poses: slow in / slow out, one of the 12 principles from *The Illusion of Life* (1981), puts more drawings near the start and end of an action ([12 principles](https://handwiki.org/wiki/Twelve_basic_principles_of_animation)). Our hypothesis: a hobbyist can judge and change that timing without redrawing anything. We test it in the demo walkthrough (D iv).
+**Theme:** support artistic hobbies that aren't typically big sources of income.
+
+Knitters, basket weavers, painters, potters and sketchbook artists make things nobody pays them for. For many, the reward is the joy of making it and of sharing it. When the work goes unseen, or the next step feels too hard to learn alone, the hobby can fade. Most creative tools are built for professionals: paid, complex, and aimed at people who earn from their art. FrameFlow is for the hobbyist: a free way to bring a photo or sketch of your own handmade work to life, share it, learn a little animation craft along the way, and keep making. (This motivation is our design assumption; we test it in the walkthrough, D iv.)
+
+Background, still relevant to the animation part: A hobby animator can draw the two extremes of a butterfly wingbeat yet still need dozens of drawings to see how the motion feels. In studio practice, key animators draw the main poses and inbetweeners draw the frames between them, which is the labour-intensive part ([Inbetweening](https://en.wikipedia.org/wiki/Inbetweening)). Even animating "on twos" at 24 fps means 12 unique drawings per second ([iD Tech](https://www.idtech.com/blog/what-does-animating-on-ones-twos-and-threes-mean)). Timing matters as much as poses: slow in / slow out, one of the 12 principles from *The Illusion of Life* (1981), puts more drawings near the start and end of an action ([12 principles](https://handwiki.org/wiki/Twelve_basic_principles_of_animation)). Our hypothesis: a hobbyist can judge and change that timing without redrawing anything. We test it in the demo walkthrough (D iv).
 
 ## ii. Research plan (prioritised)
 | # | Question | Why it matters | Source | Finding |
@@ -24,4 +28,4 @@ A hobby animator can draw the two extremes of a butterfly wingbeat yet still nee
 **Gap:** no free, instant browser tool where a beginner draws once, bends a copy and immediately feels the timing. We give up generality (matched poses only) to remove the hardest beginner step, point matching.
 
 ## iv. Brief
-Build a browser studio for hobby animators. Draw once, duplicate the pose, drag points into place and preview the motion between the two drawings. Keep the strokes editable and export a looping GIF. No camera, physical supplies, accounts or paid services.
+Build a free browser studio for hobby artists whose craft isn't a big source of income. Photograph or upload your work (a basket, a knit, a painting, a sketch), pick a motion or bend it yourself, and FrameFlow animates it into a looping GIF to share. Built-in mini lessons explain why the motion looks alive, and a private gallery with daily prompts helps you keep going. Free, no account, no install, nothing uploaded except grid points. Line drawings still work for people who sketch.

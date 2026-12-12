@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 
 const [wave='1',flag] = process.argv.slice(2);
 const rows = readFileSync('docs/C_CREATING.md','utf8').split(/\r?\n/)
-  .filter(s=>/^\| (1|ui|integration|export|image|image-ui) \|/.test(s))
+  .filter(s=>/^\| (1|ui|integration|export|image|image-ui|hobby|hobby-ui|hobby-ui2) \|/.test(s))
   .map(s=>s.split('|').slice(1,-1).map(c=>c.trim()));
 const contracts = readFileSync('docs/B_DEVELOPING.md','utf8');
-const folders = {'claude-api':['backend/core/','docs/','frontend/lib/warp'],'claude-pro':['frontend/','docs/wireframes.md'],
-  'codex-pro':['backend/routes/','backend/models/','tests/backend/'],'codex-free':['tests/spec/','seed/','README.md']};
+const folders = {'claude-api':['backend/core/','docs/','frontend/lib/warp','frontend/lib/motions'],'claude-pro':['frontend/','docs/wireframes.md'],
+  'codex-pro':['backend/routes/','backend/models/','tests/backend/','frontend/lib/gif'],'codex-free':['tests/spec/','seed/','README.md']};
 const tasks = rows.map(([phase,agent,ids,title,files,done,time])=>{
   assert.ok(ids.split(' ').every(id=>contracts.includes('| '+id+' |')));
   assert.ok(files.split(/, | and /).every(file=>folders[agent].some(prefix=>file.startsWith(prefix))));
