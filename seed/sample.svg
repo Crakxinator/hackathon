@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="title description">
+  <title id="title">Colourful butterfly</title>
+  <desc id="description">A symmetrical butterfly with four bright, outlined wings around a dark body.</desc>
+  <defs>
+    <linearGradient id="upperLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe66d"/>
+      <stop offset=".48" stop-color="#ff6b8a"/>
+      <stop offset="1" stop-color="#8c5bdb"/>
+    </linearGradient>
+    <linearGradient id="upperRight" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffe66d"/>
+      <stop offset=".48" stop-color="#ff6b8a"/>
+      <stop offset="1" stop-color="#8c5bdb"/>
+    </linearGradient>
+    <linearGradient id="lowerLeft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#59d9c2"/>
+      <stop offset=".55" stop-color="#4f9cf9"/>
+      <stop offset="1" stop-color="#a66be8"/>
+    </linearGradient>
+    <linearGradient id="lowerRight" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#59d9c2"/>
+      <stop offset=".55" stop-color="#4f9cf9"/>
+      <stop offset="1" stop-color="#a66be8"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#403055"/>
+      <stop offset=".5" stop-color="#211b35"/>
+      <stop offset="1" stop-color="#403055"/>
+    </linearGradient>
+  </defs>
+
+  <g stroke="#29213d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Upper wings -->
+    <path fill="url(#upperLeft)" d="M196 145 C177 118 157 70 110 46 C75 28 39 40 26 73 C8 119 39 163 78 171 C119 180 156 160 196 159 Z"/>
+    <path fill="url(#upperRight)" d="M204 145 C223 118 243 70 290 46 C325 28 361 40 374 73 C392 119 361 163 322 171 C281 180 244 160 204 159 Z"/>
+
+    <!-- Lower wings -->
+    <path fill="url(#lowerLeft)" d="M195 156 C168 146 135 145 109 155 C78 167 64 192 73 218 C84 249 118 269 145 249 C169 232 182 195 198 177 Z"/>
+    <path fill="url(#lowerRight)" d="M205 156 C232 146 265 145 291 155 C322 167 336 192 327 218 C316 249 282 269 255 249 C231 232 218 195 202 177 Z"/>
+
+    <!-- Wing markings -->
+    <path fill="none" stroke="#fff4c2" stroke-width="3" d="M188 151 C151 137 112 117 70 76 M182 156 C145 157 111 160 83 151"/>
+    <path fill="none" stroke="#fff4c2" stroke-width="3" d="M212 151 C249 137 288 117 330 76 M218 156 C255 157 289 160 317 151"/>
+    <path fill="none" stroke="#e8fbff" stroke-width="3" d="M190 166 C157 181 132 206 116 238 M210 166 C243 181 268 206 284 238"/>
+    <path fill="none" stroke="#e8fbff" stroke-width="3" d="M188 168 C160 170 137 179 119 195 M212 168 C240 170 263 179 281 195"/>
+
+    <!-- Bright eye-spots and lower-wing spots -->
+    <ellipse cx="65" cy="103" rx="17" ry="23" fill="#fff4c2" stroke-width="3"/>
+    <ellipse cx="65" cy="103" rx="8" ry="13" fill="#ff806b" stroke-width="2"/>
+    <ellipse cx="335" cy="103" rx="17" ry="23" fill="#fff4c2" stroke-width="3"/>
+    <ellipse cx="335" cy="103" rx="8" ry="13" fill="#ff806b" stroke-width="2"/>
+    <circle cx="112" cy="220" r="8" fill="#ffe66d" stroke-width="2"/>
+    <circle cx="288" cy="220" r="8" fill="#ffe66d" stroke-width="2"/>
+  </g>
+
+  <!-- Antennae and body sit above the four independently drawn wings. -->
+  <g fill="none" stroke="#29213d" stroke-width="4" stroke-linecap="round">
+    <path d="M195 126 C185 104 174 88 160 78"/>
+    <path d="M205 126 C215 104 226 88 240 78"/>
+  </g>
+  <g stroke="#29213d" stroke-width="4">
+    <circle cx="157" cy="75" r="6" fill="#ff6b8a"/>
+    <circle cx="243" cy="75" r="6" fill="#ff6b8a"/>
+    <circle cx="200" cy="127" r="11" fill="#ffe66d"/>
+    <path fill="url(#body)" d="M200 137 C190 145 190 159 194 170 L196 194 C197 204 203 204 204 194 L206 170 C210 159 210 145 200 137 Z"/>
+  </g>
+</svg>
