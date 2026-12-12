@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="t d">
+  <title id="t">Clay pot</title>
+  <desc id="d">A hand-thrown glazed clay vase with a drip glaze and a carved wave pattern.</desc>
+  <defs>
+    <linearGradient id="clay" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f3f1f"/><stop offset=".45" stop-color="#d9784a"/><stop offset="1" stop-color="#7a3418"/></linearGradient>
+    <linearGradient id="glaze" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f6f78"/><stop offset=".45" stop-color="#4fb3a9"/><stop offset="1" stop-color="#175a62"/></linearGradient>
+    <clipPath id="vase"><path d="M170 46 L230 46 L226 74 C300 104 312 180 280 236 C266 260 244 270 200 270 C156 270 134 260 120 236 C88 180 100 104 174 74 Z"/></clipPath>
+  </defs>
+  <ellipse cx="200" cy="274" rx="100" ry="10" fill="#e2d8d2"/>
+  <path d="M170 46 L230 46 L226 74 C300 104 312 180 280 236 C266 260 244 270 200 270 C156 270 134 260 120 236 C88 180 100 104 174 74 Z" fill="url(#clay)"/>
+  <g clip-path="url(#vase)">
+    <path d="M90 40 L310 40 L310 128 C290 150 282 116 266 138 C252 160 240 122 222 146 C206 168 196 126 180 150 C164 172 152 130 136 152 C120 174 106 136 90 150 Z" fill="url(#glaze)"/>
+    <path d="M100 196 C130 182 150 210 180 196 C210 182 230 210 260 196 C280 186 296 196 304 202" fill="none" stroke="#f6c8a4" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+    <path d="M100 216 C130 202 150 230 180 216 C210 202 230 230 260 216 C280 206 296 216 304 222" fill="none" stroke="#5a2410" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+    <path d="M150 90 C134 130 132 190 150 238" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".22"/>
+  </g>
+  <path d="M170 46 L230 46 L226 74 C300 104 312 180 280 236 C266 260 244 270 200 270 C156 270 134 260 120 236 C88 180 100 104 174 74 Z" fill="none" stroke="#3b1a0c" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="200" cy="46" rx="34" ry="8" fill="#5a2410" stroke="#3b1a0c" stroke-width="4"/>
+</svg>

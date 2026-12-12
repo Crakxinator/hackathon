@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="t d">
+  <title id="t">Knitted scarf</title>
+  <desc id="d">A striped hand-knitted scarf with V-shaped stitches and a tasselled fringe.</desc>
+  <defs>
+    <path id="v" d="M0 0 Q6 10 12 0 M12 0 Q18 10 24 0" fill="none" stroke-width="3.5" stroke-linecap="round"/>
+  </defs>
+  <ellipse cx="200" cy="236" rx="150" ry="10" fill="#e2e1ea"/>
+  <path d="M60 70 C130 40 270 100 340 70 L340 210 C270 240 130 180 60 210 Z" fill="#e5484d"/>
+  <path d="M60 104 C130 74 270 134 340 104 L340 140 C270 170 130 110 60 140 Z" fill="#f5d061"/>
+  <path d="M60 170 C130 140 270 200 340 170 L340 210 C270 240 130 180 60 210 Z" fill="#3a8fb7"/>
+  <g stroke="#fff" opacity=".45">
+    <use href="#v" x="80" y="70"/><use href="#v" x="130" y="72"/><use href="#v" x="180" y="80"/><use href="#v" x="230" y="88"/><use href="#v" x="280" y="84"/>
+    <use href="#v" x="80" y="150"/><use href="#v" x="130" y="150"/><use href="#v" x="180" y="158"/><use href="#v" x="230" y="166"/><use href="#v" x="280" y="164"/>
+  </g>
+  <g stroke="#b9471a" opacity=".55">
+    <use href="#v" x="90" y="112"/><use href="#v" x="150" y="116"/><use href="#v" x="210" y="126"/><use href="#v" x="270" y="128"/>
+  </g>
+  <g stroke="#1d1b2e" opacity=".35">
+    <use href="#v" x="96" y="188"/><use href="#v" x="160" y="190"/><use href="#v" x="224" y="200"/><use href="#v" x="284" y="202"/>
+  </g>
+  <path d="M60 70 C130 40 270 100 340 70 L340 210 C270 240 130 180 60 210 Z" fill="none" stroke="#1d1b2e" stroke-width="5" stroke-linejoin="round"/>
+  <g stroke="#e5484d" stroke-width="5" stroke-linecap="round">
+    <path d="M44 78 L60 82"/><path d="M40 98 L60 100"/><path d="M40 118 L60 118"/><path d="M40 138 L60 136"/><path d="M40 158 L60 156"/><path d="M40 178 L60 176"/><path d="M42 198 L60 196"/>
+    <path d="M340 80 L358 76"/><path d="M340 100 L360 98"/><path d="M340 120 L360 120"/><path d="M340 140 L360 142"/><path d="M340 160 L360 162"/><path d="M340 180 L360 184"/><path d="M340 200 L358 204"/>
+  </g>
+</svg>
