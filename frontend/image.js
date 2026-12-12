@@ -1,0 +1,22 @@
+// Image mode (S8): open an image in the browser only (it is never uploaded), fit it to the view, build its rest grid.
+import { fitBox, makeGrid } from './lib/warp.mjs';
+
+export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/svg+xml'];
+export const MAX_BYTES = 20 * 1024 * 1024;
+
+// Why a file can't be used, or '' when it can (checked before decoding anything).
+export function rejectFile(file) {
+  if (!IMAGE_TYPES.includes(file.type)) return 'Use a PNG, JPG or SVG image.';
+  if (file.size > MAX_BYTES) return 'That image is over 20 MB. Try a smaller one.';
+  return '';
+}
+
+// src: an object URL or same-origin path. Resolves to { img, box, rest } ready for drawWarped.
+export async function loadImage(src) {
+  const img = new Image();
+  img.src = src;
+  await img.decode();
+  // An SVG with only a viewBox can report no intrinsic size; fall back to the sample's 4:3 shape.
+  const box = fitBox(img.naturalWidth || 400, img.naturalHeight || 300);
+  return { img, box, rest: makeGrid(...box) };
+}
