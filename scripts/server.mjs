@@ -40,5 +40,6 @@ export async function handleRequest(req,res) {
 }
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
   const port = Number(process.env.PORT || 3000);
-  makeServer().listen(port,'127.0.0.1',()=>console.log('FrameFlow http://127.0.0.1:'+port));
+  const host = process.env.HOST || '127.0.0.1'; // set HOST=0.0.0.0 on a cloud host
+  makeServer().listen(port,host,()=>console.log('FrameFlow http://'+host+':'+port));
 }

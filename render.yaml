@@ -1,0 +1,16 @@
+# Render Blueprint: New > Blueprint, pick this repo. Free web service running `npm start`.
+services:
+  - type: web
+    name: frameflow
+    runtime: node
+    plan: free
+    branch: main
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_VERSION
+        value: "22"
