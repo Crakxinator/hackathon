@@ -48,9 +48,10 @@
 
     <section class="stage">
       <div class="canvas-wrap">
-        <canvas id="canvas" width="640" height="480" aria-label="Drawing canvas"></canvas>
+        <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Drawing canvas" aria-describedby="keys"></canvas>
         <p id="hint" class="hint">Draw a pose, or press Load butterfly</p>
       </div>
+      <p id="keys" class="keys">Keyboard: in Drag mode, focus the canvas, press [ or ] to pick a point and the arrow keys to move it (Shift moves 10 px).</p>
       <div class="transport">
         <button id="play" disabled aria-label="Play">▶</button>
         <input type="range" id="scrub" min="0" max="0" value="0" disabled aria-label="Timeline">
