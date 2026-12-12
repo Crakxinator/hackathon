@@ -1,0 +1,272 @@
+// FrameFlow studio: canvas editor, timeline and playback. Layout and states: docs/wireframes.md
+import { W, H, MAX_STROKES, addPoint, clone, history, matches, nearest, nextId, pingPong } from './model.js';
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+const FPS = 12;
+
+const state = {
+  a: [], b: null, pose: 'a', tool: 'draw',
+  hist: { a: history(), b: history() },
+  count: 24, easing: 'smooth',
+  frames: null, cycle: [], frame: 0, timer: null,
+  req: 0, loading: false, dirty: false, ghost: false,
+  stroke: null, drag: null, lastAction: null,
+};
+const pose = () => state[state.pose];
+
+// ---------- rendering ----------
+function strokePath(pose, color, alpha = 1) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const { points } of pose) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function render() {
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, W, H);
+  if (state.cycle.length && (state.timer || state.scrubbing)) {
+    strokePath(state.cycle[state.frame], '#1c1b22');
+    return;
+  }
+  if (state.ghost && state.pose === 'b') strokePath(state.a, '#2f6f6a', 0.25); // S7: editor only, never in frames
+  strokePath(pose(), '#1c1b22');
+  if (state.stroke) strokePath([{ points: state.stroke }], '#d9622b');
+  if (state.tool === 'drag') { // vertex handles
+    ctx.fillStyle = '#d9622b';
+    for (const { points } of pose()) for (const [x, y] of points) ctx.fillRect(x - 2, y - 2, 4, 4);
+  }
+}
+
+// ---------- UI state ----------
+function setStatus(text, kind = '') {
+  $('status').textContent = text;
+  $('status').className = kind;
+  $('retry').hidden = kind !== 'error';
+}
+
+function sync() {
+  const hasB = !!state.b, playing = !!state.timer;
+  $('poseB').disabled = !hasB;
+  for (const [id, p] of [['poseA', 'a'], ['poseB', 'b']]) {
+    $(id).classList.toggle('on', state.pose === p);
+    $(id).setAttribute('aria-checked', state.pose === p);
+  }
+  for (const [id, t] of [['toolDraw', 'draw'], ['toolDrag', 'drag']]) {
+    $(id).classList.toggle('on', state.tool === t);
+    $(id).setAttribute('aria-checked', state.tool === t);
+  }
+  // Drawing only in A before B exists: B must keep A's strokes and point counts (contract).
+  $('toolDraw').disabled = playing || state.pose === 'b' || hasB;
+  $('toolDrag').disabled = playing;
+  $('undo').disabled = playing || state.hist[state.pose].size === 0;
+  $('dup').disabled = playing || state.a.length === 0;
+  $('generate').disabled = state.loading || !matches(state.a, state.b) || state.a.length === 0;
+  $('generate').textContent = state.loading ? 'Generating…' : 'Generate';
+  const n = state.cycle.length;
+  $('play').disabled = !n;
+  $('play').textContent = playing ? '⏸' : '▶';
+  $('play').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  $('scrub').disabled = !n;
+  $('scrub').max = Math.max(0, n - 1);
+  $('scrub').value = state.frame;
+  $('frameOut').textContent = `frame ${n ? state.frame + 1 : 0}/${n}`;
+  $('download').disabled = true; // wired up in the export wave (S6)
+  canvas.className = playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
+  $('hint').textContent = state.a.length === 0 ? 'Draw a pose, or press Load butterfly'
+    : !hasB ? 'Duplicate A → B, then drag points in B'
+    : (state.pose === 'b' && !state.frames && !state.loading) ? 'Drag points in B, then Generate' : '';
+  render();
+}
+
+function stop() { clearInterval(state.timer); state.timer = null; }
+
+// Any edit after generating: clear frames, stop playback, ignore in-flight responses.
+function invalidate() {
+  state.dirty = true;
+  const hadResult = state.loading || state.frames;
+  if (state.loading) { state.req++; state.loading = false; }
+  if (state.frames) { stop(); state.frames = null; state.cycle = []; state.frame = 0; }
+  if (hadResult) setStatus('Pose changed: Generate again');
+}
+
+// ---------- pointer editing ----------
+function toCanvas(e) {
+  const r = canvas.getBoundingClientRect();
+  return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)];
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (state.timer) return;
+  if (state.scrubbing) { state.scrubbing = false; }
+  const [x, y] = toCanvas(e);
+  if (state.tool === 'draw') {
+    if (state.pose !== 'a' || state.b) return;
+    if (state.a.length >= MAX_STROKES) return setStatus(`Max ${MAX_STROKES} strokes`, 'error');
+    state.stroke = [];
+    addPoint(state.stroke, x, y);
+  } else {
+    const hit = nearest(pose(), x, y);
+    if (!hit) return;
+    state.hist[state.pose].push(pose());
+    state.drag = hit;
+  }
+  canvas.setPointerCapture(e.pointerId);
+  render();
+});
+
+canvas.addEventListener('pointermove', (e) => {
+  const [x, y] = toCanvas(e);
+  if (state.stroke) { if (addPoint(state.stroke, x, y)) render(); }
+  else if (state.drag) {
+    const pt = pose()[state.drag.s].points[state.drag.p];
+    [pt[0], pt[1]] = [Math.min(W, Math.max(0, x)), Math.min(H, Math.max(0, y))];
+    invalidate();
+    render();
+  }
+});
+
+function endPointer() {
+  if (state.stroke) {
+    if (state.stroke.length >= 2) {
+      state.hist.a.push(state.a);
+      state.a.push({ id: nextId(state.a), points: state.stroke });
+      invalidate();
+    }
+    state.stroke = null;
+  }
+  state.drag = null;
+  sync();
+}
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+
+// ---------- controls ----------
+const edit = () => { stop(); state.scrubbing = false; };
+$('poseA').onclick = () => { edit(); state.pose = 'a'; state.tool = state.b ? 'drag' : state.tool; sync(); };
+$('poseB').onclick = () => { edit(); state.pose = 'b'; state.tool = 'drag'; sync(); };
+$('toolDraw').onclick = () => { edit(); state.tool = 'draw'; sync(); };
+$('toolDrag').onclick = () => { edit(); state.tool = 'drag'; sync(); };
+$('ghost').onchange = (e) => { state.ghost = e.target.checked; render(); };
+
+$('undo').onclick = () => {
+  const prev = state.hist[state.pose].pop();
+  if (!prev) return;
+  state[state.pose] = prev;
+  invalidate();
+  sync();
+};
+
+$('dup').onclick = () => {
+  if (state.b && !confirm('Replace pose B with a fresh copy of A?')) return;
+  if (state.b) state.hist.b.push(state.b);
+  state.b = clone(state.a);
+  state.hist.a.clear(); // undoing strokes in A now would break the A/B match the contract needs
+  state.pose = 'b'; state.tool = 'drag';
+  invalidate();
+  setStatus('Drag points in B to make the second pose');
+  sync();
+};
+
+$('count').oninput = (e) => {
+  state.count = Number(e.target.value);
+  $('countOut').textContent = state.count;
+  invalidate(); sync();
+};
+for (const r of document.querySelectorAll('input[name=easing]')) {
+  r.onchange = (e) => { state.easing = e.target.value; invalidate(); sync(); };
+}
+
+// ---------- generate (S2, S5) ----------
+async function generate() {
+  if (!matches(state.a, state.b)) return;
+  const id = ++state.req;
+  state.loading = true;
+  setStatus('Generating…', 'busy');
+  sync();
+  try {
+    const res = await fetch('/api/tween', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ a: state.a, b: state.b, count: state.count, easing: state.easing }),
+    });
+    const body = await res.json().catch(() => null);
+    if (id !== state.req) return; // pose changed while waiting: ignore stale response
+    if (!res.ok) {
+      const msg = res.status < 500 && body?.error?.message ? body.error.message : "Couldn't reach the server. Your drawings are safe.";
+      return fail(msg);
+    }
+    state.frames = body.frames;
+    state.cycle = pingPong(body.frames);
+    state.frame = 0;
+    state.loading = false; // dirty stays: generating is not saving (preset still asks first)
+    setStatus(`${body.frames.length} frames · ${state.easing} · playing`);
+    play();
+  } catch {
+    if (id === state.req) fail("Couldn't reach the server. Your drawings are safe.");
+  }
+}
+function fail(msg) { state.loading = false; setStatus(msg, 'error'); sync(); }
+$('generate').onclick = generate;
+$('retry').onclick = () => (state.retry ?? generate)();
+
+// ---------- playback (S3) ----------
+function play() {
+  stop();
+  state.scrubbing = false;
+  state.timer = setInterval(() => {
+    state.frame = (state.frame + 1) % state.cycle.length;
+    $('scrub').value = state.frame;
+    $('frameOut').textContent = `frame ${state.frame + 1}/${state.cycle.length}`;
+    render();
+  }, 1000 / FPS);
+  sync();
+}
+$('play').onclick = () => {
+  if (state.timer) { stop(); state.scrubbing = true; sync(); } else play();
+};
+$('scrub').oninput = (e) => {
+  stop();
+  state.scrubbing = true;
+  state.frame = Number(e.target.value);
+  sync();
+};
+
+// ---------- preset (S4) ----------
+async function loadPreset() {
+  if (state.dirty && state.a.length && !confirm('Replace your drawings with the butterfly?')) return;
+  state.retry = loadPreset;
+  setStatus('Loading butterfly…', 'busy');
+  try {
+    const res = await fetch('/seed/butterfly.json');
+    if (!res.ok) throw new Error();
+    const p = await res.json();
+    if (!Array.isArray(p.a) || !matches(p.a, p.b)) throw new Error();
+    stop();
+    state.req++;
+    Object.assign(state, {
+      a: clone(p.a), b: clone(p.b), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
+      loading: false, dirty: false, scrubbing: false,
+      count: p.count ?? 24, easing: p.easing ?? 'smooth',
+    });
+    state.hist.a.clear(); state.hist.b.clear();
+    $('count').value = state.count; $('countOut').textContent = state.count;
+    for (const r of document.querySelectorAll('input[name=easing]')) r.checked = r.value === state.easing;
+    state.retry = null;
+    setStatus('Butterfly loaded: press Generate');
+    sync();
+  } catch {
+    setStatus("Couldn't load the butterfly", 'error');
+  }
+}
+$('preset').onclick = loadPreset;
+$('generate').addEventListener('click', () => { state.retry = null; });
+
+sync();
