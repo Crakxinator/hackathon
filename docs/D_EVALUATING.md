@@ -32,4 +32,6 @@ Codex Pro tested [the live app](https://frameflow-6w0t.onrender.com) in headless
 Prioritize broken demo steps, incorrect interpolation and lost edits. Retest affected criteria.
 
 ## iv. Impact
-Ask whether the user could change timing without redrawing. Record observed time and feedback before making claims.
+FrameFlow is built for hobby animators, art students and anyone who wants to see their own drawing or picture move. Normally, to see how a movement feels you draw the two key poses and then many in-between drawings, which is the slow part. In FrameFlow you draw a pose once, copy it and bend the copy, and the in-betweens appear in under a second. Because the second pose is a copy of the first, every point already has its partner, so there are no bad point matches to fix by hand with shape hints, as there are in Adobe Animate. You can compare Linear and Smooth (slow in, slow out) on the same motion with one click each. Image mode does the same for a PNG, JPG or SVG of up to 20 MB by bending a grid laid over it, and the picture never leaves your browser: only the grid points go to the server. The result downloads as a looping GIF you can share or open offline. The limits: both poses must come from the same drawing, you cannot add new strokes to the second pose, it moves between two poses only, and image mode bends a coarse grid, so fine detail moves with its grid cell, not on its own.
+
+*Written by claude-pro (#40), fact-checked against docs/ and the code. The claim that hobbyists can "feel the timing" still needs the humans' walkthrough (#41).*

@@ -8,7 +8,7 @@
 | 0–10 s | Page is open on the empty studio | "Animators draw two key poses, then dozens of in-between drawings. FrameFlow draws the in-betweens for you." |
 | 10–20 s | Click **Load butterfly** → **Generate** | "Here are two poses: wings closed and wings open. One click, and the server computes 24 in-betweens." *(It starts looping.)* |
 | 20–28 s | Click **Linear** → **Generate**, then **Smooth** → **Generate** | "Timing is everything in animation. Linear feels robotic. Smooth eases in and out, the classic slow in, slow out." |
-| 28–45 s | Switch to **image mode** → **Sample image** (or upload a photo) → drag 2 or 3 grid points in pose B → **Generate** | "And it isn't limited to line art. Drop in any picture, bend the grid, and the image itself comes alive. The picture never leaves your browser." |
+| 28–45 s | Click **Sample image** (or **Upload image** for your own picture) → drag 2 or 3 grid points in pose B → **Generate** | "And it isn't limited to line art. Drop in any picture, bend the grid, and the image itself comes alive. The picture never leaves your browser." |
 | 45–55 s | Click **Download GIF** → open the downloaded file | "Export a looping GIF, ready to share. It works offline." |
 | 55–60 s | Back to the studio, animation looping | "Draw once, bend a copy, feel the timing. That's FrameFlow." |
 
