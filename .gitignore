@@ -12,3 +12,5 @@ CLAUDE.local.md
 .DS_Store
 .agent
 .claude/settings.local.json
+
+.playwright-mcp/
