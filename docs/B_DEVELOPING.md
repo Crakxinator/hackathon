@@ -10,6 +10,7 @@
 | S5 | Must | Invalid pairs and out-of-range inputs return a useful 400. A failed generation preserves both drawings and allows retry. |
 | S6 | Should | Download a looping 640×480 GIF of the preview that opens offline and includes both endpoints. |
 | S7 | Could | Toggle a translucent view of A while editing B. The ghost never appears in export. |
+| S8 | Must | Image mode: upload a PNG, JPG or SVG (or load the sample image). A control grid appears over it. Dragging grid points in B and generating animates the image itself between the poses, with the same playback, easing and GIF export as drawings. 24 inbetweens play at 12 fps. The image never leaves the browser. |
 
 ## ii. Range of ideas
 | Idea | Approach / stack | Pros | Cons | Spec fit |

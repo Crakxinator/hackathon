@@ -10,6 +10,7 @@
 | S5 | POST malformed JSON, mismatched IDs, missing points, count 0, 49 and 1.5, unknown easing and invalid coordinates. Expect structured 400s. Check 413 over 1 MiB. Simulate server failure and retry with edits intact. |
 | S6 | Open downloaded GIF offline, verify 640×480, both poses and a repeating 50-frame default cycle. |
 | S7 | Toggle the ghost in B and compare exported frames with it enabled and disabled. Expect identical exports visually. |
+| S8 | Load the sample image and upload a real PNG. Drag 3 grid points in B, generate 24 smooth. Pass if the image visibly deforms between the poses with no seams or gaps between triangles, the first and last frames match A and B, playback holds 12 fps, the exported GIF shows the warped image, and the network tab shows no image upload. Unit tests: makeGrid shape and limits, affine maps triangle corners exactly. |
 
 ## ii. Independent results
 Pending. Codex Pro checks core and UI, a fresh Fable session checks routes and humans time the demo at QA 1 and QA 2. Record ID, pass/partial/fail, evidence and bug issue here.

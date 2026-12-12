@@ -28,7 +28,7 @@ export async function handleRequest(req,res) {
       const file = path === '/' ? '/index.html' : path;
       const mime = types[extname(file)];
       if (!mime || !/^\/(?:[\w-]+\/)*[\w.-]+$/.test(file)) return error(res,404,'MISSING','Unknown asset');
-      const root = file === '/seed/butterfly.json' ? '..' : '../frontend';
+      const root = file.startsWith('/seed/') ? '..' : '../frontend';
       const data = await readFile(new URL(root+file,import.meta.url));
       res.writeHead(200,{'Content-Type':mime});
       res.end(data);
