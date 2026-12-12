@@ -15,10 +15,10 @@ Read `.agent` (your name + session tag) and then `roles/<you>.md` at the start o
 | codex-free | `agent:codex-free` | Spec tests, small fixes, README, seed data |
 
 ## Project
-- Software only. Stack: `TBD` · Run: `TBD` · Test: `TBD` · Lint: `TBD` (claude-api fills these in the scaffold PR).
+- Software only. FrameFlow uses Node 22+ and Canvas. Run npm start. Test npm test. Lint npm run lint. See docs/contracts/frameflow.md.
 - Source of truth: `docs/contracts/` + `docs/DECISIONS.md`. Only claude-api edits them, so request changes via an issue.
 - **Folder ownership** (edit outside yours → open a request issue):
-  - claude-api: `backend/core/`, `docs/` (except below), `AGENTS.md`, `roles/`, `.github/`, `scripts/`
+  - claude-api: `backend/core/`, `docs/` (except below), `AGENTS.md`, `roles/`, `.github/`, `scripts/`, `package.json`, `.env.example`, `.claude/`
   - codex-pro: `backend/routes/`, `backend/models/`, `tests/backend/`, `docs/D_EVALUATING.md` §ii results (during QA only)
   - claude-pro: `frontend/`, `docs/wireframes.md`
   - codex-free: `tests/spec/`, `README.md`, `seed/`

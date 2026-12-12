@@ -1,19 +1,15 @@
-# A: Inquiring & analysing
+# FrameFlow | A · Inquiring
 
-## i. The need
-- Problem:
-- Who has it:
-- Why it matters (evidence):
+## i. Need
+A hobby animator can draw the two extremes of a butterfly wingbeat yet still need dozens of drawings to see how the motion feels. Can they adjust the timing without redrawing the wings? This is a hypothesis for the demo walkthrough.
 
-## ii. Research plan (prioritised)
-| # | Question | Why it matters | Source | Finding |
-|---|---|---|---|---|
-| 1 | | | | |
+## ii. Research plan
+1. Ask a first-time user to draw a start pose and reshape a copy. Observe whether they understand which points move together.
+2. Check motion at the midpoint for an unwanted collapse or reversal before polishing the canvas.
+3. Time a 24-inbetween preview and open the downloaded GIF offline on the demo machine.
 
-## iii. Existing products
-| Product | What it does well | What it does badly | Our gap |
-|---|---|---|---|
-| | | | |
+## iii. Alternatives to investigate
+Compare a frame-by-frame drawing workflow (direct control, repeated edits) with vector tweening (reusable shapes, setup effort). Test whether preserving stroke identity on duplication reduces setup. Product comparisons and user evidence still pending for t2.
 
-## iv. Design brief
-We will build ___ for ___ so that ___. Unlike ___, it ___.
+## iv. Brief
+Build a browser studio for hobby animators. Draw once, duplicate the pose, drag points into place and preview the motion between the two drawings. Keep the strokes editable and export a looping GIF. No camera, physical supplies, accounts or paid services.
