@@ -17,7 +17,7 @@
 ## Why it matters (for questions)
 - **Who it's for:** people whose art isn't their income: knitters, weavers, painters, potters, sketchers. Most creative tools are built and priced for professionals.
 - **What it changes:** sharing your work is part of the reward of a hobby that doesn't pay, and a moving loop catches more attention than a still photo. FrameFlow makes that possible with one click, free. (This is our design assumption; we haven't run a user study.)
-- **Learn and keep going:** the Learn panel teaches real animation principles (slow in and out, arcs, squash and stretch) in two sentences each. The gallery and daily prompt (if shipped) help people keep making.
+- **Learn and keep going:** the Learn panel teaches real animation principles (slow in and out, arcs, squash and stretch) in two sentences each. **My gallery** keeps their last 12 GIFs privately in the browser, and a daily prompt above the canvas suggests the next idea, to help people keep making.
 - **Different from Adobe Animate or Synfig:** those are professional tools you install and learn. FrameFlow needs no skills: presets do the motion, and pose B is a copy of A, so there are no points to match by hand.
 - **Privacy:** only grid points go to the server. Your photo stays in your browser.
 

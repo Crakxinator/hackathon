@@ -12,6 +12,7 @@ Hobby crafts aren't usually a big source of income, so people do them for the lo
 - **Bend it your way.** Drag a grid over the picture to make your own motion. *Smooth* or *linear* timing, up to 48 in-between frames, a 12 fps loop.
 - **Share it.** Download a looping GIF that plays anywhere, offline.
 - **Learn as you play.** Three mini lessons (slow in and out, arcs, squash and stretch) show why motion looks alive.
+- **Keep going.** A private gallery keeps your last 12 GIFs in this browser, and a daily prompt suggests something new to animate.
 - **Sketch too.** Draw a line drawing, bend a copy, and FrameFlow draws the in-betweens.
 - **Free and private.** No account, no install. Your photo never leaves your browser; only grid points go to the server.
 
