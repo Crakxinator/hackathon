@@ -187,6 +187,8 @@ button.round:hover:not(:disabled) { box-shadow: var(--hard-s); }
 .learn article button::before { content: "▶ "; font-size: 10px; }
 .learn .meta, .gallery .meta { white-space: normal; }
 @media (min-width: 901px) { .panel .learn, .panel .gallery { max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; } }
+/* Tall screens: room for the footer too, so the page fits without a scrollbar. */
+@media (min-height: 1000px) and (min-width: 901px) { .studio { --stage-w: calc((100vh - 470px) * 4 / 3 + 40px); } }
 
 /* ---------- Gallery: polaroids ---------- */
 .panel .gallery { background: var(--card-2); animation: rise .2s ease; }
