@@ -42,7 +42,7 @@ select:focus-visible, .learn:focus-visible { outline: 2px solid var(--accent-2);
 .learn article { border-top: 1px solid var(--line); padding-top: 8px; }
 .learn h3 { margin: 0 0 4px; font-size: 15px; }
 .learn p { margin: 0 0 8px; font-size: 14px; line-height: 1.5; }
-.learn .meta { white-space: normal; }
+.learn .meta, .gallery .meta { white-space: normal; }
 .check { display: flex; gap: 6px; align-items: center; font-size: 14px; }
 input[type=range] { width: 100%; accent-color: var(--accent); }
 output { font-weight: 700; color: var(--accent); }
@@ -72,3 +72,11 @@ canvas.playing { cursor: default; }
   .top { padding: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* S13 gallery + daily prompt */
+.prompt { margin: 0; padding: 8px 12px; border-radius: 8px; background: #fff; border: 1px dashed var(--accent); color: var(--ink); font-size: 14px; }
+.gallery #galleryList { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gallery figure { margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+.gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.gallery figcaption { color: var(--muted); }
+.gallery a, .gallery figure button { font-size: 12px; padding: 3px 6px; text-align: center; }
+.gallery a { color: var(--accent-2); }
