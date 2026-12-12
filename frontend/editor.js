@@ -15,7 +15,7 @@ const state = {
   count: 24, easing: 'smooth',
   frames: null, cycle: [], frame: 0, timer: null,
   req: 0, loading: false, dirty: false, ghost: false,
-  stroke: null, drag: null, lastAction: null, sel: 0, image: null,
+  stroke: null, drag: null, lastAction: null, sel: 0, image: null, edits: 0, load: 0,
 };
 const pose = () => state[state.pose];
 
@@ -29,7 +29,7 @@ function strokePath(pose, color, alpha = 1, c = ctx) {
     points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
     c.stroke();
   }
-  ctx.restore();
+  c.restore();
 }
 
 // A pose as it looks in playback and in the GIF: the warped image in image mode (S8), otherwise strokes.
@@ -108,6 +108,7 @@ function stop() { clearInterval(state.timer); state.timer = null; }
 // Any edit after generating: clear frames, stop playback, ignore in-flight responses.
 function invalidate() {
   state.dirty = true;
+  state.edits++; // lets a slow image load see that the user kept working meanwhile
   const hadResult = state.loading || state.frames;
   if (state.loading) { state.req++; state.loading = false; }
   if (state.frames) { stop(); state.frames = null; state.cycle = []; state.frame = 0; }
@@ -294,6 +295,8 @@ async function loadPreset() {
     if (!Array.isArray(p.a) || !matches(p.a, p.b)) throw new Error();
     stop();
     state.req++;
+    if (state.image?.url) URL.revokeObjectURL(state.image.url);
+    state.load++; // an image still decoding must not replace the butterfly
     Object.assign(state, {
       image: null, a: clone(p.a), b: clone(p.b), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
       loading: false, dirty: false, scrubbing: false,
@@ -317,12 +320,20 @@ async function useImage(src, label, retry = null) {
   if (state.dirty && state.a.length && !confirm('Replace your work with this image?')) return;
   state.retry = retry;
   setStatus(`Opening ${label}…`, 'busy');
+  const load = ++state.load, edits = state.edits;
+  const blob = src.startsWith('blob:');
   try {
     const image = await loadImage(src);
+    // Decoding is async: a newer image/preset choice or edits made meanwhile win over this load.
+    if (load !== state.load || edits !== state.edits) {
+      if (blob) URL.revokeObjectURL(src);
+      if (load === state.load) setStatus(`${label[0].toUpperCase() + label.slice(1)} not applied: you kept editing while it opened`);
+      return;
+    }
     stop();
     state.req++;
     if (state.image?.url) URL.revokeObjectURL(state.image.url);
-    image.url = src.startsWith('blob:') ? src : null;
+    image.url = blob ? src : null;
     Object.assign(state, {
       image, a: clone(image.rest), b: clone(image.rest), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
       loading: false, dirty: false, scrubbing: false, sel: 0,
@@ -332,8 +343,8 @@ async function useImage(src, label, retry = null) {
     setStatus('Image ready: drag grid points in B, then Generate');
     sync();
   } catch {
-    if (src.startsWith('blob:')) URL.revokeObjectURL(src);
-    setStatus(`Couldn't open the ${label}. Use a PNG, JPG or SVG.`, retry ? 'error' : '');
+    if (blob) URL.revokeObjectURL(src);
+    if (load === state.load) setStatus(`Couldn't open the ${label}. Use a PNG, JPG or SVG.`, retry ? 'error' : '');
   }
 }
 const sample = () => useImage('/seed/sample.svg', 'sample image', sample);
