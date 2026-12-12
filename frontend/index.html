@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>FrameFlow: draw two poses, feel the motion</title>
+  <title>FrameFlow: bring your handmade work to life</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="top">
     <h1>Frame<span>Flow</span></h1>
-    <p class="tag">Draw once. Bend a copy. Feel the timing.</p>
+    <p class="tag">Bring your handmade work to life.</p>
     <select id="craft" aria-label="Try a craft">
       <option value="">Try a craft</option>
       <option value="basket">Woven basket</option>
@@ -40,6 +40,11 @@
         </div>
       </section>
 
+      <section id="motion" hidden>
+        <h2>Motion</h2>
+        <div id="motionButtons" class="grid2"></div>
+      </section>
+
       <section>
         <h2>Tools</h2>
         <div class="seg" role="radiogroup" aria-label="Tool">
@@ -49,11 +54,6 @@
         <button id="undo" disabled>Undo</button>
         <button id="dup" disabled>Duplicate A → B</button>
         <label class="check"><input type="checkbox" id="ghost"> Ghost A</label>
-      </section>
-
-      <section id="motion" hidden>
-        <h2>Motion</h2>
-        <div id="motionButtons" class="grid2"></div>
       </section>
 
       <section>
