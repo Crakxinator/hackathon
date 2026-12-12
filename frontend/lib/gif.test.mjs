@@ -11,6 +11,7 @@ function parseGif(bytes) {
   const header = String.fromCharCode(...bytes.slice(0, 6));
   const width = u16(6), height = u16(8), packed = bytes[10];
   let i = 13 + (packed & 0x80 ? 3 * (1 << ((packed & 7) + 1)) : 0);
+  const palette = bytes.slice(13, i);
   const frames = [], delays = [];
   let loop = false;
   for (;;) {
@@ -33,7 +34,7 @@ function parseGif(bytes) {
       frames.push(decode(data, min, w * h));
     } else throw new Error('bad block 0x' + b.toString(16) + ' at ' + (i - 1));
   }
-  return { header, width, height, frames, delays, loop, trailer: bytes.at(-1) };
+  return { palette, header, width, height, frames, delays, loop, trailer: bytes.at(-1) };
 }
 function decode(data, min, n) {
   const CLEAR = 1 << min, EOI = CLEAR + 1;
@@ -72,7 +73,12 @@ const frames = [0, 1].map((t) => frame((set) => {
     set(x, y, [28, 27, 34]);
     if (y + 1 < H) set(x, y + 1, [140, 140, 150]);
   }
-  for (let y = 0; y < 30; y++) for (let x = 0; x < W; x++) set(x, y, [(x * 37 + y * 11 + t * 5) & 255, (x * 13) & 255, (y * 29) & 255]);
+  // Stay within the palette budget so every decoded RGB byte can be compared.
+  let seed = t + 1;
+  for (let y = 0; y < 30; y++) for (let x = 0; x < W; x++) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    set(x, y, [(seed >>> 16) % 240, 80, 120]);
+  }
 }));
 
 test('S6: valid looping 640x480 GIF89a whose pixels round-trip', () => {
@@ -87,7 +93,13 @@ test('S6: valid looping 640x480 GIF89a whose pixels round-trip', () => {
   assert.deepEqual(g.delays, [8, 8]);
   assert.ok(g.loop, 'NETSCAPE2.0 loop extension');
   assert.equal(g.trailer, 0x3B);
-  frames.forEach((f, i) => assert.deepEqual(g.frames[i], quantize(f, W * H), `frame ${i} pixels`));
+  frames.forEach((f, i) => {
+    const pixels = new Uint8ClampedArray(f.length).fill(255);
+    g.frames[i].forEach((index, p) => {
+      pixels.set(g.palette.subarray(index * 3, index * 3 + 3), p * 4);
+    });
+    assert.deepEqual(pixels, f, `frame ${i} pixels`);
+  });
   const file = join(tmpdir(), 'frameflow-sample.gif');
   writeFileSync(file, gif);
   console.log(`sample ${file}: ${gif.length} bytes, ${ms.toFixed(0)} ms`);
@@ -116,4 +128,58 @@ test('a full 50-frame default cycle encodes in reasonable time', () => {
   const ms = performance.now() - t0;
   assert.ok(ms < 8000, `50 frames took ${ms.toFixed(0)} ms`);
   assert.equal(parseGif(gif).frames.length, 50);
+});
+
+function decodedRgb(gif, frame, pixel) {
+  const offset = gif.frames[frame][pixel] * 3;
+  return Array.from(gif.palette.subarray(offset, offset + 3));
+}
+
+test('S11: exact colours across frames, including transparency and a white-only loop', () => {
+  const first = Uint8Array.of(121, 82, 37, 255, 255, 255, 255, 255, 0, 0, 0, 0);
+  const second = Uint8Array.of(120, 82, 37, 255, 121, 82, 37, 255, 0, 0, 0, 128);
+  const gif = parseGif(encodeGif([first, second], {width: 3, height: 1}));
+  assert.deepEqual(decodedRgb(gif, 0, 0), [121, 82, 37]);
+  assert.deepEqual(decodedRgb(gif, 1, 0), [120, 82, 37]);
+  assert.equal(gif.frames[0][0], gif.frames[1][1]);
+  assert.deepEqual(decodedRgb(gif, 1, 2), [127, 127, 127]);
+  for (const pixel of [1, 2]) assert.deepEqual(decodedRgb(gif, 0, pixel), [255, 255, 255]);
+  const blank = parseGif(encodeGif([Uint8Array.of(255, 255, 255, 255)], {width: 1, height: 1}));
+  assert.deepEqual(decodedRgb(blank, 0, 0), [255, 255, 255]);
+});
+
+test('S11: smooth washes retain more shades and lower error than 3-3-2', () => {
+  const washes = [60, 140, 220].map(red => {
+    const rgba = new Uint8Array(256 * 4);
+    for (let x = 0; x < 256; x++) rgba.set([red, 160, x, 255], x * 4);
+    return rgba;
+  });
+  const gif = parseGif(encodeGif(washes, {width: 256, height: 1}));
+  washes.forEach((rgba, i) => {
+    const fixed = quantize(rgba, 256);
+    let oldError = 0, error = 0;
+    for (let x = 0; x < 256; x++) {
+      const rgb = decodedRgb(gif, i, x);
+      const old = paletteColor(fixed[x]);
+      for (let c = 0; c < 3; c++) {
+        oldError += Math.abs(old[c] - rgba[x * 4 + c]);
+        error += Math.abs(rgb[c] - rgba[x * 4 + c]);
+      }
+    }
+    assert.ok(new Set(gif.frames[i]).size >= 60);
+    assert.ok(error < oldError / 10);
+  });
+});
+
+test('S11: high-colour image survives histogram reduction with exact white', () => {
+  const rgba = new Uint8Array(256 * 256 * 4);
+  for (let i = 0; i < 65536; i++) rgba.set([i >> 8, i & 255, 180, 255], i * 4);
+  rgba.fill(255, rgba.length - 4);
+  const gif = parseGif(encodeGif([rgba, rgba], {width: 256, height: 256}));
+  assert.deepEqual(gif.frames[0], gif.frames[1], 'static areas stay stable across frames');
+  assert.deepEqual(decodedRgb(gif, 0, 65535), [255, 255, 255]);
+  for (const i of [0, 32768, 65534]) {
+    const rgb = decodedRgb(gif, 0, i);
+    assert.ok(rgb.every((v, c) => Math.abs(v - rgba[i * 4 + c]) < 20));
+  }
 });
