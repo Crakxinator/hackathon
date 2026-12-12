@@ -3,27 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6efe3">
+  <meta name="description" content="A free studio for hobby artists: bring a photo of your handmade work to life and share it as a looping GIF.">
   <title>FrameFlow: bring your handmade work to life</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
   <header class="top">
-    <h1>Frame<span>Flow</span></h1>
-    <p class="tag">Bring your handmade work to life.</p>
-    <select id="craft" aria-label="Try a craft">
-      <option value="">Try a craft</option>
-      <option value="basket">Woven basket</option>
-      <option value="knit">Knitted scarf</option>
-      <option value="watercolour">Watercolour</option>
-      <option value="pot">Clay pot</option>
-    </select>
-    <button id="upload">Upload image</button>
-    <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden>
-    <button id="sample">Sample image</button>
-    <button id="preset" class="primary">Load butterfly</button>
-    <button id="learn" aria-expanded="false" aria-controls="learnPanel">Learn</button>
-    <button id="galleryBtn" aria-expanded="false" aria-controls="galleryPanel">My gallery</button>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 40 40" aria-hidden="true">
+        <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f29e4c"/><stop offset="1" stop-color="#d9532b"/></linearGradient></defs>
+        <rect width="40" height="40" rx="11" fill="url(#lg)"/>
+        <path d="M9 28 C14 10 26 10 31 28" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M9 19 H31" stroke="#fff6e8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3.5 3.5"/>
+      </svg>
+      <div>
+        <h1>Frame<span>Flow</span></h1>
+        <p class="tag">Bring your handmade work to life.</p>
+      </div>
+    </div>
+    <nav class="actions" aria-label="Start">
+      <select id="craft" aria-label="Try a craft">
+        <option value="">🧺 Try a craft</option>
+        <option value="basket">Woven basket</option>
+        <option value="knit">Knitted scarf</option>
+        <option value="watercolour">Watercolour</option>
+        <option value="pot">Clay pot</option>
+      </select>
+      <button id="upload" class="ghost">📷 Upload image</button>
+      <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden>
+      <button id="sample" class="ghost">🦋 Sample image</button>
+      <button id="preset" class="primary">✏️ Load butterfly</button>
+      <span class="divider" aria-hidden="true"></span>
+      <button id="learn" class="ghost" aria-expanded="false" aria-controls="learnPanel">🎓 Learn</button>
+      <button id="galleryBtn" class="ghost" aria-expanded="false" aria-controls="galleryPanel">🖼️ My gallery</button>
+    </nav>
   </header>
 
   <main class="studio">
@@ -48,8 +63,8 @@
         </div>
       </section>
 
-      <section id="motion" hidden>
-        <h2>Motion</h2>
+      <section id="motion" class="motion" hidden>
+        <h2>Motion <span class="meta">one click</span></h2>
         <div id="motionButtons" class="grid2"></div>
       </section>
 
@@ -59,43 +74,51 @@
           <button id="toolDraw" class="on" role="radio" aria-checked="true">Draw</button>
           <button id="toolDrag" role="radio" aria-checked="false">Drag</button>
         </div>
-        <button id="undo" disabled>Undo</button>
-        <button id="dup" disabled>Duplicate A → B</button>
+        <div class="row2">
+          <button id="undo" disabled>↶ Undo</button>
+          <button id="dup" disabled>Duplicate A → B</button>
+        </div>
         <label class="check"><input type="checkbox" id="ghost"> Ghost A</label>
       </section>
 
       <section>
         <h2>Timing</h2>
-        <label for="count">Inbetweens <output id="countOut">24</output></label>
+        <label for="count" class="count">In-betweens <output id="countOut">24</output></label>
         <input type="range" id="count" min="1" max="48" step="1" value="24">
         <fieldset class="seg" aria-label="Easing">
           <label><input type="radio" name="easing" value="smooth" checked> Smooth</label>
           <label><input type="radio" name="easing" value="linear"> Linear</label>
         </fieldset>
-        <button id="generate" class="primary" disabled>Generate</button>
+        <button id="generate" class="primary big" disabled>Generate</button>
       </section>
     </aside>
 
     <section class="stage">
       <p id="dailyPrompt" class="prompt"></p>
-      <div class="canvas-wrap">
-        <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Drawing canvas" aria-describedby="keys"></canvas>
-        <p id="hint" class="hint">Draw a pose, or press Load butterfly</p>
+      <div class="frame">
+        <div class="canvas-wrap">
+          <canvas id="canvas" width="640" height="480" tabindex="0" aria-label="Drawing canvas" aria-describedby="keys"></canvas>
+          <p id="hint" class="hint">Draw a pose, or press Load butterfly</p>
+        </div>
       </div>
-      <p id="keys" class="keys">Keyboard: in Drag mode, focus the canvas, press [ or ] to pick a point and the arrow keys to move it (Shift moves 10 px).</p>
       <div class="transport">
-        <button id="play" disabled aria-label="Play">▶</button>
+        <button id="play" class="round" disabled aria-label="Play">▶</button>
         <input type="range" id="scrub" min="0" max="0" value="0" disabled aria-label="Timeline">
         <span id="frameOut" class="meta">frame 0/0</span>
-        <span class="meta">12 fps · loop</span>
+        <span class="meta pill">12 fps · loop</span>
       </div>
       <div class="statusbar">
         <span id="status" role="status" aria-live="polite">Ready</span>
         <button id="retry" hidden>Retry</button>
-        <button id="download" disabled>Download GIF</button>
+        <button id="download" class="accent" disabled>Download GIF</button>
       </div>
+      <p id="keys" class="keys">Keyboard: in Drag mode, focus the canvas, press [ or ] to pick a point and the arrow keys to move it (Shift moves 10 px).</p>
     </section>
   </main>
+
+  <footer class="foot">
+    <span>Free forever</span><span aria-hidden="true">·</span><span>No account</span><span aria-hidden="true">·</span><span>Your images stay on your device</span><span aria-hidden="true">·</span><span>Made for hobbies that pay in joy, not money</span>
+  </footer>
   <script type="module" src="/editor.js"></script>
 </body>
 </html>
