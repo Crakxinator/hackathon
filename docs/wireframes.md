@@ -47,6 +47,10 @@ One screen: the **Studio** at `/`. Everything happens on one page so a new user 
 | Play / Pause | Ping-pong loop at 12 fps, forward then backward, no repeated endpoints (24 inbetweens = 50 frames per cycle). | S3 |
 | Scrubber | Shows any frame of the cycle. Pauses playback. | S3 |
 | Download GIF | Encodes the same 50-frame cycle at 640×480 and downloads a looping GIF. | S6 |
+| Upload image / Sample image | Opens a PNG, JPG or SVG (≤ 20 MB) in image mode: A = the rest grid, B = a copy to drag. The image never leaves the browser. | S8 |
+| Try a craft | Menu: Woven basket, Knitted scarf, Watercolour, Clay pot. Opens `/seed/crafts/<name>.svg` in image mode. | S10 |
+| Motion (image mode only) | Sway, Breathe, Wave, Flutter (tooltip = hint). One click sets A to the rest grid and B to the motion, then generates and plays. Undo in B brings back the previous B. | S9 |
+| Learn | Opens the Learn panel at the top of the left column: Slow in, slow out / Arcs / Squash and stretch, each with a **Show me** button that uses the open image (or opens its craft), sets Smooth, generates and plays. Text: at most 2 sentences each. | S12 |
 
 ## States
 

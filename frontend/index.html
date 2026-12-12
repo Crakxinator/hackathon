@@ -10,14 +10,28 @@
   <header class="top">
     <h1>Frame<span>Flow</span></h1>
     <p class="tag">Draw once. Bend a copy. Feel the timing.</p>
+    <select id="craft" aria-label="Try a craft">
+      <option value="">Try a craft</option>
+      <option value="basket">Woven basket</option>
+      <option value="knit">Knitted scarf</option>
+      <option value="watercolour">Watercolour</option>
+      <option value="pot">Clay pot</option>
+    </select>
     <button id="upload">Upload image</button>
     <input id="file" type="file" accept="image/png,image/jpeg,image/svg+xml" hidden>
     <button id="sample">Sample image</button>
     <button id="preset" class="primary">Load butterfly</button>
+    <button id="learn" aria-expanded="false" aria-controls="learnPanel">Learn</button>
   </header>
 
   <main class="studio">
     <aside class="panel">
+      <section id="learnPanel" class="learn" hidden tabindex="-1" aria-labelledby="learnTitle">
+        <h2 id="learnTitle">Learn the craft of motion</h2>
+        <div id="lessons"></div>
+        <p class="meta">Three tricks from classic animators, about 10 seconds each.</p>
+      </section>
+
       <section>
         <h2>Pose</h2>
         <div class="seg" role="radiogroup" aria-label="Pose">
@@ -35,6 +49,11 @@
         <button id="undo" disabled>Undo</button>
         <button id="dup" disabled>Duplicate A → B</button>
         <label class="check"><input type="checkbox" id="ghost"> Ghost A</label>
+      </section>
+
+      <section id="motion" hidden>
+        <h2>Motion</h2>
+        <div id="motionButtons" class="grid2"></div>
       </section>
 
       <section>

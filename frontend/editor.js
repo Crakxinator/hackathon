@@ -3,6 +3,7 @@ import { encodeGif } from './lib/gif.mjs';
 import { W, H, MAX_STROKES, addPoint, clamp, clone, history, matches, nearest, nextId, pingPong } from './model.js';
 import { drawGrid, drawWarped } from './lib/warp.mjs';
 import { loadImage, rejectFile } from './image.js';
+import { initHobby } from './hobby.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas');
@@ -96,6 +97,7 @@ function sync() {
   $('scrub').value = state.frame;
   $('frameOut').textContent = `frame ${n ? state.frame + 1 : 0}/${n}`;
   $('download').disabled = !n || state.exporting;
+  $('motion').hidden = !state.image; // S9 motions bend an image grid only
   canvas.className = playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
   $('hint').textContent = state.a.length === 0 ? 'Draw a pose, load the butterfly, or upload an image'
     : !hasB ? 'Duplicate A → B, then drag points in B'
@@ -226,6 +228,10 @@ $('count').oninput = (e) => {
   $('countOut').textContent = state.count;
   invalidate(); sync();
 };
+function setEasing(e) {
+  state.easing = e;
+  for (const r of document.querySelectorAll('input[name=easing]')) r.checked = r.value === e;
+}
 for (const r of document.querySelectorAll('input[name=easing]')) {
   r.onchange = (e) => { state.easing = e.target.value; invalidate(); sync(); };
 }
@@ -307,7 +313,7 @@ async function loadPreset() {
     });
     state.hist.a.clear(); state.hist.b.clear();
     $('count').value = state.count; $('countOut').textContent = state.count;
-    for (const r of document.querySelectorAll('input[name=easing]')) r.checked = r.value === state.easing;
+    setEasing(state.easing);
     state.retry = null;
     setStatus('Butterfly loaded: press Generate');
     sync();
@@ -398,4 +404,5 @@ async function exportGif() {
 }
 $('download').onclick = exportGif;
 
+initHobby({ state, useImage, generate, invalidate, setEasing });
 sync();
