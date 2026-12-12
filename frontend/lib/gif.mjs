@@ -2,6 +2,7 @@
 // encodeGif(frames, {width, height, delayCs, loop}) -> Uint8Array
 // frames: RGBA buffers (Uint8ClampedArray / Uint8Array) of length width*height*4, like ImageData.data.
 
+// Standalone quantize and paletteColor retain their original index format.
 // Fixed 3-3-2 palette: 8 levels of red and green, 4 of blue. White maps to index 255 exactly.
 const PALETTE = new Uint8Array(768);
 for (let i = 0; i < 256; i++) {
@@ -21,6 +22,115 @@ export function quantize(rgba, n) {
   }
   return out;
 }
+
+// One global palette keeps a colour stable as it moves between frames.
+// Keep full RGB precision for artwork and gradients. For photos with many
+// distinct colours, cap the histogram at 32K bins and retain their mean RGB.
+function rgbAt(data, i) {
+  const alpha = data[i + 3];
+  if (alpha === 255) return (data[i] << 16) | (data[i + 1] << 8) | data[i + 2];
+  const white = 255 - alpha;
+  return (Math.round(data[i] * alpha / 255 + white) << 16) |
+    (Math.round(data[i + 1] * alpha / 255 + white) << 8) |
+    Math.round(data[i + 2] * alpha / 255 + white);
+}
+
+function histogram(frames) {
+  let bins = new Map(), mask = 0xffffff;
+  function add(rgb, count) {
+    const key = rgb & mask;
+    let bin = bins.get(key);
+    if (!bin) {
+      bin = {rgb: [0, 0, 0], count: 0};
+      bins.set(key, bin);
+    }
+    bin.count += count;
+    bin.rgb[0] += (rgb >> 16) * count;
+    bin.rgb[1] += ((rgb >> 8) & 255) * count;
+    bin.rgb[2] += (rgb & 255) * count;
+  }
+  for (const frame of frames) {
+    for (let i = 0; i < frame.length; i += 4) {
+      const rgb = rgbAt(frame, i);
+      if (rgb === 0xffffff) continue;
+      add(rgb, 1);
+      if (bins.size > 32768) {
+        const exact = bins;
+        bins = new Map();
+        mask = 0xf8f8f8;
+        for (const [colour, bin] of exact) add(colour, bin.count);
+      }
+    }
+  }
+  for (const bin of bins.values()) {
+    bin.rgb = bin.rgb.map(sum => sum / bin.count);
+  }
+  return {bins, mask};
+}
+
+function colourBox(colours) {
+  const low = [255, 255, 255], high = [0, 0, 0], sum = [0, 0, 0];
+  let count = 0;
+  for (const bin of colours) {
+    count += bin.count;
+    for (let c = 0; c < 3; c++) {
+      low[c] = Math.min(low[c], bin.rgb[c]);
+      high[c] = Math.max(high[c], bin.rgb[c]);
+      sum[c] += bin.rgb[c] * bin.count;
+    }
+  }
+  const ranges = high.map((v, c) => v - low[c]);
+  const span = Math.max(...ranges);
+  return {colours, count, axis: ranges.indexOf(span), score: count * span * span,
+    mean: sum.map(v => Math.round(v / count))};
+}
+
+function adaptivePalette(frames) {
+  const {bins, mask} = histogram(frames);
+  const boxes = bins.size ? [colourBox([...bins.values()])] : [];
+  // Weighted median cut: split the widest, most populated regions first.
+  while (boxes.length && boxes.length < 255) {
+    const box = boxes.reduce((a, b) => a.score >= b.score ? a : b);
+    if (!box.score) break;
+    const {colours, axis, count} = box;
+    colours.sort((a, b) => a.rgb[axis] - b.rgb[axis]);
+    let left = 0, cut = 0;
+    while (cut < colours.length - 1 && left < count / 2) left += colours[cut++].count;
+    boxes.splice(boxes.indexOf(box), 1, colourBox(colours.slice(0, cut)), colourBox(colours.slice(cut)));
+  }
+  const table = new Uint8Array(768).fill(255);
+  boxes.forEach((box, i) => table.set(box.mean, 3 * i));
+
+  // Cache nearest palette entries once per bin, outside the frame loop.
+  for (const bin of bins.values()) {
+    const [r, g, b] = bin.rgb;
+    let best = Infinity, second = Infinity;
+    for (let i = 0; i < boxes.length; i++) {
+      const j = i * 3;
+      const distance = (r - table[j]) ** 2 + (g - table[j + 1]) ** 2 + (b - table[j + 2]) ** 2;
+      if (distance < best) {
+        second = best;
+        bin.alt = bin.index;
+        best = distance;
+        bin.index = i;
+      } else if (distance < second) {
+        second = distance;
+        bin.alt = i;
+      }
+    }
+    // Project onto the nearest pair. Exact colours never need dithering.
+    bin.mix = 0;
+    if (best && bin.alt !== undefined) {
+      const a = boxes[bin.index].mean, b = boxes[bin.alt].mean;
+      const span = (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+      if (span) bin.mix = Math.round(8 * (1 + (best - second) / span));
+    }
+  }
+  return {table, bins, mask};
+}
+
+// Anchor the Bayer pattern to the canvas so static areas never flicker.
+const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 
 class Bytes {
   constructor(size = 1 << 16) { this.buf = new Uint8Array(size); this.len = 0; }
@@ -91,7 +201,8 @@ export function encodeGif(frames, { width, height, delayCs = 8, loop = true } = 
   out.byte(0xF7); // global colour table, 8-bit colour resolution, 256 entries
   out.byte(255);  // background = white
   out.byte(0);
-  out.bytes(PALETTE);
+  const {table, bins, mask} = adaptivePalette(frames);
+  out.bytes(table);
   if (loop) { // NETSCAPE2.0: repeat forever
     out.byte(0x21); out.byte(0xFF); out.byte(11); out.ascii('NETSCAPE2.0');
     out.byte(3); out.byte(1); out.u16(0); out.byte(0);
@@ -100,7 +211,18 @@ export function encodeGif(frames, { width, height, delayCs = 8, loop = true } = 
     out.byte(0x21); out.byte(0xF9); out.byte(4); out.byte(0x04); // graphic control: dispose = do not dispose
     out.u16(delayCs); out.byte(0); out.byte(0);
     out.byte(0x2C); out.u16(0); out.u16(0); out.u16(width); out.u16(height); out.byte(0);
-    lzw(out, quantize(f, n));
+    const indices = new Uint8Array(n);
+    for (let p = 0; p < n; p++) {
+      const rgb = rgbAt(f, p * 4);
+      if (rgb === 0xffffff) {
+        indices[p] = 255;
+        continue;
+      }
+      const bin = bins.get(rgb & mask);
+      const threshold = bayer[((p / width) & 3) * 4 + ((p % width) & 3)];
+      indices[p] = bin.mix > threshold ? bin.alt : bin.index;
+    }
+    lzw(out, indices);
   }
   out.byte(0x3B);
   return out.done();
