@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FrameFlow: draw two poses, feel the motion</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Frame<span>Flow</span></h1>
+    <p class="tag">Draw once. Bend a copy. Feel the timing.</p>
+    <button id="preset" class="primary">Load butterfly</button>
+  </header>
+
+  <main class="studio">
+    <aside class="panel">
+      <section>
+        <h2>Pose</h2>
+        <div class="seg" role="radiogroup" aria-label="Pose">
+          <button id="poseA" class="on" role="radio" aria-checked="true">A</button>
+          <button id="poseB" role="radio" aria-checked="false" disabled>B</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Tools</h2>
+        <div class="seg" role="radiogroup" aria-label="Tool">
+          <button id="toolDraw" class="on" role="radio" aria-checked="true">Draw</button>
+          <button id="toolDrag" role="radio" aria-checked="false">Drag</button>
+        </div>
+        <button id="undo" disabled>Undo</button>
+        <button id="dup" disabled>Duplicate A → B</button>
+        <label class="check"><input type="checkbox" id="ghost"> Ghost A</label>
+      </section>
+
+      <section>
+        <h2>Timing</h2>
+        <label for="count">Inbetweens <output id="countOut">24</output></label>
+        <input type="range" id="count" min="1" max="48" step="1" value="24">
+        <fieldset class="seg" aria-label="Easing">
+          <label><input type="radio" name="easing" value="smooth" checked> Smooth</label>
+          <label><input type="radio" name="easing" value="linear"> Linear</label>
+        </fieldset>
+        <button id="generate" class="primary" disabled>Generate</button>
+      </section>
+    </aside>
+
+    <section class="stage">
+      <div class="canvas-wrap">
+        <canvas id="canvas" width="640" height="480" aria-label="Drawing canvas"></canvas>
+        <p id="hint" class="hint">Draw a pose, or press Load butterfly</p>
+      </div>
+      <div class="transport">
+        <button id="play" disabled aria-label="Play">▶</button>
+        <input type="range" id="scrub" min="0" max="0" value="0" disabled aria-label="Timeline">
+        <span id="frameOut" class="meta">frame 0/0</span>
+        <span class="meta">12 fps · loop</span>
+      </div>
+      <div class="statusbar">
+        <span id="status" role="status" aria-live="polite">Ready</span>
+        <button id="retry" hidden>Retry</button>
+        <button id="download" disabled title="GIF export arrives in the export wave">Download GIF</button>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/editor.js"></script>
+</body>
+</html>
