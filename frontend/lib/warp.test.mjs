@@ -55,7 +55,7 @@ test('triangles cover every cell twice, and drawWarped draws one clipped image p
   const ctx = {
     save: () => calls.save++, restore: () => calls.restore++, clip: () => calls.clip++,
     beginPath() {}, moveTo() {}, lineTo() {}, closePath() {},
-    setTransform: (...m) => calls.transforms.push(m), drawImage: () => calls.drawImage++,
+    transform: (...m) => calls.transforms.push(m), drawImage: () => calls.drawImage++,
   };
   drawWarped(ctx, {}, [100, 100, 400, 300], rest, rest);
   assert.equal(calls.drawImage, 12);

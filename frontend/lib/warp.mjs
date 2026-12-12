@@ -73,7 +73,7 @@ export function drawWarped(ctx, image, box, rest, grid) {
     ctx.moveTo(clip[0][0], clip[0][1]); ctx.lineTo(clip[1][0], clip[1][1]); ctx.lineTo(clip[2][0], clip[2][1]);
     ctx.closePath();
     ctx.clip();
-    ctx.setTransform(m[0], m[1], m[2], m[3], m[4], m[5]);
+    ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]); // compose with the caller transform (HiDPI, scaled canvases)
     ctx.drawImage(image, ix, iy, iw, ih);
     ctx.restore();
   }
