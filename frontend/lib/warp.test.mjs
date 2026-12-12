@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { affine, drawWarped, fitBox, makeGrid, triangles, COLS, ROWS } from './warp.mjs';
+import { affine, drawWarped, expand, fitBox, makeGrid, triangles, COLS, ROWS } from './warp.mjs';
 import { tween } from '../../backend/core/tween.mjs';
 import { validateTween } from '../../backend/models/tween.mjs';
 
@@ -71,4 +71,21 @@ test('makeGrid rejects bad sizes and stays within contract limits', () => {
   const big = makeGrid(0, 0, 640, 480, 255, 63);
   assert.equal(big.length, 64);
   assert.equal(big[0].points.length, 256);
+});
+
+test('#42: expand moves every edge outward by exactly d (seam overlap), with a capped miter', () => {
+  const lineDist = ([px, py], [ax, ay], [bx, by]) => Math.abs((bx - ax) * (ay - py) - (ax - px) * (by - ay)) / Math.hypot(bx - ax, by - ay);
+  for (const t of [[[0, 0], [100, 0], [0, 80]], [[10, 10], [300, 40], [20, 60]], [[5, 5], [5, 200], [400, 6]]]) {
+    for (const order of [t, [t[0], t[2], t[1]]]) { // both windings
+      const e = expand(order, 1, 1e9);
+      for (let i = 0; i < 3; i++) {
+        const p = order[i], q = order[(i + 1) % 3];
+        // both expanded endpoints of edge i lie on the line parallel to it at distance 1
+        assert.ok(Math.abs(lineDist(e[i], p, q) - 1) < 1e-9 && Math.abs(lineDist(e[(i + 1) % 3], p, q) - 1) < 1e-9);
+      }
+    }
+  }
+  const sharp = [[0, 0], [1000, 1], [1000, -1]]; // very acute corner at the origin
+  const e = expand(sharp, 1, 4);
+  assert.ok(Math.hypot(e[0][0], e[0][1]) <= 4 + 1e-9, 'miter capped at 4 px');
 });
