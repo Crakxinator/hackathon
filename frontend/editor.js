@@ -1,5 +1,5 @@
 // FrameFlow studio: canvas editor, timeline and playback. Layout and states: docs/wireframes.md
-import { W, H, MAX_STROKES, addPoint, clone, history, matches, nearest, nextId, pingPong } from './model.js';
+import { W, H, MAX_STROKES, addPoint, clamp, clone, history, matches, nearest, nextId, pingPong } from './model.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas');
@@ -12,7 +12,7 @@ const state = {
   count: 24, easing: 'smooth',
   frames: null, cycle: [], frame: 0, timer: null,
   req: 0, loading: false, dirty: false, ghost: false,
-  stroke: null, drag: null, lastAction: null,
+  stroke: null, drag: null, lastAction: null, sel: 0,
 };
 const pose = () => state[state.pose];
 
@@ -42,6 +42,12 @@ function render() {
   if (state.tool === 'drag') { // vertex handles
     ctx.fillStyle = '#d9622b';
     for (const { points } of pose()) for (const [x, y] of points) ctx.fillRect(x - 2, y - 2, 4, 4);
+    const v = vertices();
+    if (v.length && canvas.matches(':focus-visible')) { // keyboard-selected point
+      const { s, p } = v[state.sel % v.length], [x, y] = pose()[s].points[p];
+      ctx.strokeStyle = '#2f6f6a'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.stroke();
+    }
   }
 }
 
@@ -147,6 +153,32 @@ function endPointer() {
 }
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
+
+// Keyboard alternative to dragging (WCAG 2.2 2.5.7): [ ] pick a vertex, arrows move it.
+function vertices() { return pose().flatMap((stroke, s) => stroke.points.map((_, p) => ({ s, p }))); }
+canvas.addEventListener('keydown', (e) => {
+  const v = vertices();
+  if (state.timer || state.tool !== 'drag' || !v.length) return;
+  state.sel %= v.length;
+  if (e.key === '[' || e.key === ']') {
+    e.preventDefault();
+    state.scrubbing = false;
+    state.sel = (state.sel + (e.key === ']' ? 1 : v.length - 1)) % v.length;
+    return sync();
+  }
+  const n = e.shiftKey ? 10 : 1;
+  const d = { ArrowLeft: [-n, 0], ArrowRight: [n, 0], ArrowUp: [0, -n], ArrowDown: [0, n] }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  state.scrubbing = false;
+  state.hist[state.pose].push(pose());
+  const { s, p } = v[state.sel], pt = pose()[s].points[p];
+  [pt[0], pt[1]] = clamp(pt[0] + d[0], pt[1] + d[1]);
+  invalidate();
+  sync();
+});
+canvas.addEventListener('focus', render);
+canvas.addEventListener('blur', render);
 
 // ---------- controls ----------
 const edit = () => { stop(); state.scrubbing = false; };

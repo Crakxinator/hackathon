@@ -43,6 +43,8 @@ output { font-weight: 700; color: var(--accent); }
 .canvas-wrap { position: relative; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: 0 6px 24px rgba(28, 27, 34, .06); }
 canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 480; touch-action: none; cursor: crosshair; }
 canvas.drag { cursor: grab; }
+canvas:focus-visible { outline: 3px solid var(--accent-2); outline-offset: -3px; }
+.keys { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 canvas.playing { cursor: default; }
 .hint { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; color: var(--muted); pointer-events: none; transition: opacity .2s; }
 .hint:empty { opacity: 0; }
