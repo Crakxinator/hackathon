@@ -16,6 +16,7 @@
 | S11 | Should | GIF palette fits each animation: exported GIFs of photos and gradients show no visible colour banding (palette built from the frames' own colours, white stays exact). |
 | S12 | Should | Learn panel: 3 one-click mini lessons (slow in and out, arcs, squash and stretch). Each loads an example, plays it and explains the principle in at most 2 sentences. |
 | S13 | Could | Keep going: the last 12 exported animations appear in a private gallery stored only in this browser (no account), and a daily prompt suggests a hobby-friendly idea. |
+| S14 | Should | Move tool: drag a drawing, one stroke or the whole picture, and on release it animates from where it was to where it was dropped (auto Generate). Points stay inside 640×480; ids and point counts never change. |
 
 ## ii. Range of ideas
 | Idea | Approach / stack | Pros | Cons | Spec fit |
