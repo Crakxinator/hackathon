@@ -1,6 +1,8 @@
 // FrameFlow studio: canvas editor, timeline and playback. Layout and states: docs/wireframes.md
 import { encodeGif } from './lib/gif.mjs';
 import { W, H, MAX_STROKES, addPoint, clamp, clone, history, matches, nearest, nextId, pingPong } from './model.js';
+import { drawGrid, drawWarped } from './lib/warp.mjs';
+import { loadImage, rejectFile } from './image.js';
 
 const $ = (id) => document.getElementById(id);
 const canvas = $('canvas');
@@ -13,7 +15,7 @@ const state = {
   count: 24, easing: 'smooth',
   frames: null, cycle: [], frame: 0, timer: null,
   req: 0, loading: false, dirty: false, ghost: false,
-  stroke: null, drag: null, lastAction: null, sel: 0,
+  stroke: null, drag: null, lastAction: null, sel: 0, image: null,
 };
 const pose = () => state[state.pose];
 
@@ -30,19 +32,27 @@ function strokePath(pose, color, alpha = 1, c = ctx) {
   ctx.restore();
 }
 
+// A pose as it looks in playback and in the GIF: the warped image in image mode (S8), otherwise strokes.
+function drawFrame(frame, c = ctx) {
+  const im = state.image;
+  if (im) drawWarped(c, im.img, im.box, im.rest, frame);
+  else strokePath(frame, '#1c1b22', 1, c);
+}
+
 function render() {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, W, H);
   if (state.cycle.length && (state.timer || state.scrubbing)) {
-    strokePath(state.cycle[state.frame], '#1c1b22');
+    drawFrame(state.cycle[state.frame]);
     return;
   }
+  drawFrame(pose());
+  if (state.image) drawGrid(ctx, pose()); // editor only, never in frames
   if (state.ghost && state.pose === 'b') strokePath(state.a, '#2f6f6a', 0.25); // S7: editor only, never in frames
-  strokePath(pose(), '#1c1b22');
   if (state.stroke) strokePath([{ points: state.stroke }], '#d9622b');
-  if (state.tool === 'drag') { // vertex handles
+  if (state.tool === 'drag') { // vertex handles (drawGrid already draws them in image mode)
     ctx.fillStyle = '#d9622b';
-    for (const { points } of pose()) for (const [x, y] of points) ctx.fillRect(x - 2, y - 2, 4, 4);
+    if (!state.image) for (const { points } of pose()) for (const [x, y] of points) ctx.fillRect(x - 2, y - 2, 4, 4);
     const v = vertices();
     if (v.length && canvas.matches(':focus-visible')) { // keyboard-selected point
       const { s, p } = v[state.sel % v.length], [x, y] = pose()[s].points[p];
@@ -71,7 +81,7 @@ function sync() {
     $(id).setAttribute('aria-checked', state.tool === t);
   }
   // Drawing only in A before B exists: B must keep A's strokes and point counts (contract).
-  $('toolDraw').disabled = playing || state.pose === 'b' || hasB;
+  $('toolDraw').disabled = playing || state.pose === 'b' || hasB || !!state.image;
   $('toolDrag').disabled = playing;
   $('undo').disabled = playing || state.hist[state.pose].size === 0;
   $('dup').disabled = playing || state.a.length === 0;
@@ -87,9 +97,9 @@ function sync() {
   $('frameOut').textContent = `frame ${n ? state.frame + 1 : 0}/${n}`;
   $('download').disabled = !n || state.exporting;
   canvas.className = playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
-  $('hint').textContent = state.a.length === 0 ? 'Draw a pose, or press Load butterfly'
+  $('hint').textContent = state.a.length === 0 ? 'Draw a pose, load the butterfly, or upload an image'
     : !hasB ? 'Duplicate A → B, then drag points in B'
-    : (state.pose === 'b' && !state.frames && !state.loading) ? 'Drag points in B, then Generate' : '';
+    : (state.pose === 'b' && !state.frames && !state.loading) ? (state.image ? 'Drag grid points in B to bend the image, then Generate' : 'Drag points in B, then Generate') : '';
   render();
 }
 
@@ -285,7 +295,7 @@ async function loadPreset() {
     stop();
     state.req++;
     Object.assign(state, {
-      a: clone(p.a), b: clone(p.b), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
+      image: null, a: clone(p.a), b: clone(p.b), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
       loading: false, dirty: false, scrubbing: false,
       count: p.count ?? 24, easing: p.easing ?? 'smooth',
     });
@@ -300,6 +310,43 @@ async function loadPreset() {
   }
 }
 $('preset').onclick = loadPreset;
+
+// ---------- image mode (S8) ----------
+// A = the image's rest grid, B = a copy to drag. Frames come from the same /api/tween; only the image stays local.
+async function useImage(src, label, retry = null) {
+  if (state.dirty && state.a.length && !confirm('Replace your work with this image?')) return;
+  state.retry = retry;
+  setStatus(`Opening ${label}…`, 'busy');
+  try {
+    const image = await loadImage(src);
+    stop();
+    state.req++;
+    if (state.image?.url) URL.revokeObjectURL(state.image.url);
+    image.url = src.startsWith('blob:') ? src : null;
+    Object.assign(state, {
+      image, a: clone(image.rest), b: clone(image.rest), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
+      loading: false, dirty: false, scrubbing: false, sel: 0,
+    });
+    state.hist.a.clear(); state.hist.b.clear();
+    state.retry = null;
+    setStatus('Image ready: drag grid points in B, then Generate');
+    sync();
+  } catch {
+    if (src.startsWith('blob:')) URL.revokeObjectURL(src);
+    setStatus(`Couldn't open the ${label}. Use a PNG, JPG or SVG.`, retry ? 'error' : '');
+  }
+}
+const sample = () => useImage('/seed/sample.svg', 'sample image', sample);
+$('sample').onclick = sample;
+$('upload').onclick = () => $('file').click();
+$('file').onchange = (e) => {
+  const file = e.target.files[0];
+  e.target.value = ''; // picking the same file again still fires change
+  if (!file) return;
+  const why = rejectFile(file);
+  if (why) return setStatus(why);
+  useImage(URL.createObjectURL(file), 'image');
+};
 $('generate').addEventListener('click', () => { state.retry = null; });
 
 // ---------- GIF export (S6) ----------
@@ -318,7 +365,7 @@ async function exportGif() {
     const frames = state.cycle.map((frame) => {
       c.fillStyle = '#fff';
       c.fillRect(0, 0, W, H);
-      strokePath(frame, '#1c1b22', 1, c);
+      drawFrame(frame, c);
       return c.getImageData(0, 0, W, H).data;
     });
     const gif = encodeGif(frames, { width: W, height: H, delayCs: Math.round(100 / FPS) });
