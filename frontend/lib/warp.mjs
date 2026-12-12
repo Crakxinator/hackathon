@@ -35,12 +35,25 @@ export function affine(s, d) {
   return [a, b, c, dd, u0 - a * x0 - c * y0, v0 - b * x0 - dd * y0];
 }
 
-// Push each vertex ~0.6 px away from the centroid so neighbouring triangles overlap and no hairline seams show.
-function grow(t, px = 0.6) {
+// Offset every edge of the triangle outward by d pixels (perpendicular), so neighbouring triangles overlap
+// by at least d along every shared edge. Antialiased clip edges then sit over image, not background, and no
+// hairline seams show (Chrome's software canvas, used for GIF export, needs about 1 px; #42).
+// Corners are the intersections of the offset edges (a miter), capped at `limit` × d for very sharp angles.
+export function expand(t, d = 1, limit = 4) {
   const cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3;
-  return t.map(([x, y]) => {
-    const dx = x - cx, dy = y - cy, l = Math.hypot(dx, dy);
-    return l ? [x + (dx / l) * px, y + (dy / l) * px] : [x, y];
+  const normals = t.map((p, i) => {
+    const q = t[(i + 1) % 3], ex = q[0] - p[0], ey = q[1] - p[1], l = Math.hypot(ex, ey) || 1;
+    let nx = ey / l, ny = -ex / l;
+    if (nx * (cx - (p[0] + q[0]) / 2) + ny * (cy - (p[1] + q[1]) / 2) > 0) { nx = -nx; ny = -ny; } // point away from the centroid
+    return [nx, ny];
+  });
+  return t.map(([x, y], i) => {
+    const [ax, ay] = normals[(i + 2) % 3], [bx, by] = normals[i]; // the two edges meeting at vertex i
+    const k = d / Math.max(1 + ax * bx + ay * by, 1e-9);
+    let ox = (ax + bx) * k, oy = (ay + by) * k;
+    const len = Math.hypot(ox, oy), max = limit * d;
+    if (len > max) { ox *= max / len; oy *= max / len; }
+    return [x + ox, y + oy];
   });
 }
 
@@ -67,7 +80,7 @@ export function drawWarped(ctx, image, box, rest, grid) {
     const S = tri.map((rc) => at(rest, rc)), D = tri.map((rc) => at(grid, rc));
     const m = affine(S, D);
     if (!m) continue;
-    const clip = grow(D);
+    const clip = expand(D);
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(clip[0][0], clip[0][1]); ctx.lineTo(clip[1][0], clip[1][1]); ctx.lineTo(clip[2][0], clip[2][1]);
