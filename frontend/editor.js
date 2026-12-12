@@ -91,12 +91,10 @@ function stop() { clearInterval(state.timer); state.timer = null; }
 // Any edit after generating: clear frames, stop playback, ignore in-flight responses.
 function invalidate() {
   state.dirty = true;
+  const hadResult = state.loading || state.frames;
   if (state.loading) { state.req++; state.loading = false; }
-  if (state.frames) {
-    stop();
-    state.frames = null; state.cycle = []; state.frame = 0;
-    setStatus('Pose changed: Generate again');
-  }
+  if (state.frames) { stop(); state.frames = null; state.cycle = []; state.frame = 0; }
+  if (hadResult) setStatus('Pose changed: Generate again');
 }
 
 // ---------- pointer editing ----------
@@ -170,6 +168,7 @@ $('dup').onclick = () => {
   if (state.b && !confirm('Replace pose B with a fresh copy of A?')) return;
   if (state.b) state.hist.b.push(state.b);
   state.b = clone(state.a);
+  state.hist.a.clear(); // undoing strokes in A now would break the A/B match the contract needs
   state.pose = 'b'; state.tool = 'drag';
   invalidate();
   setStatus('Drag points in B to make the second pose');
@@ -207,8 +206,7 @@ async function generate() {
     state.frames = body.frames;
     state.cycle = pingPong(body.frames);
     state.frame = 0;
-    state.loading = false;
-    state.dirty = false;
+    state.loading = false; // dirty stays: generating is not saving (preset still asks first)
     setStatus(`${body.frames.length} frames · ${state.easing} · playing`);
     play();
   } catch {
