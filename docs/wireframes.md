@@ -1,34 +1,30 @@
 # Wireframes (Criterion B iv): owned by claude-pro
 
-One screen: the **Studio** at `/`. Everything happens on one page so a new user can load, generate and play within 60 s (S4). Canvas is the contract's fixed 640×480 view, white, dark round 3 px strokes.
+One screen: the **Studio** at `/`, for hobby artists (knitters, weavers, painters, potters). Everything happens on one page so a new user can open a craft and see it move within seconds (S4, S9). Canvas is the contract's fixed 640×480 view, white, dark round 3 px strokes.
 
 ## Studio: layout
 
 ```
-┌──────────────────────────────────────────────────────────────────────┐
-│ FrameFlow                                   [Load butterfly] (S4)    │
-├───────────────┬──────────────────────────────────────────────────────┤
-│ POSE          │                                                      │
-│ (●A) ( B )    │                                                      │
-│  S1           │               canvas 640×480                         │
-│               │      (editing A or B, or showing a played frame)     │
-│ TOOLS         │                                                      │
-│ [Draw] [Drag] │                                                      │
-│ [Undo]        │                                                      │
-│ [Duplicate    │                                                      │
-│   A → B]  S1  │                                                      │
-│ [ ] Ghost A   │                                                      │
-│     (S7)      │                                                      │
-│               ├──────────────────────────────────────────────────────┤
-│ TIMING  (S2)  │ [▶ Play] [⏸]   ◀━━━━━━━●━━━━━━━━━━━━━▶  frame 12/50  │
-│ Inbetweens    │ timeline scrubber (S3)              12 fps · loop    │
-│ [──●──] 24    │                                                      │
-│ Easing        │ status line: "Ready" / "Generating…" / error + Retry │
-│ (●smooth)     │                                                      │
-│ ( linear)     │                                     [Download GIF]   │
-│ [Generate]    │                                          (S6)        │
-└───────────────┴──────────────────────────────────────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────────────┐
+│ FrameFlow  Bring your handmade work to life.                                      │
+│ [Try a craft ▾] [Upload image] [Sample image] [Load butterfly] [Learn] [My gallery]│
+│   (S10)           (S8)            (S8)           (S4)          (S12)     (S13)    │
+├────────────────┬──────────────────────────────────────────────────────────────────┤
+│ LEARN (S12)    │ daily prompt: "Make a watercolour sky breathe." (S13)            │
+│  open on click │                                                                  │
+│ MY GALLERY     │                                                                  │
+│  open on click │                    canvas 640×480                                │
+│ POSE (●A) ( B )│   (image + grid in B, strokes, or a played frame)                │
+│ MOTION (S9)    │                                                                  │
+│  image only    │                                                                  │
+│ [Sway][Breathe]│                                                                  │
+│ [Wave][Flutter]├──────────────────────────────────────────────────────────────────┤
+│ TOOLS (S1, S7) │ [▶/⏸]  ◀━━━━━━━●━━━━━━━━━━━━━▶  frame 12/50   12 fps · loop (S3)  │
+│ TIMING (S2,S3) │ status line + Retry                            [Download GIF] (S6)│
+│ [Generate]     │                                                                  │
+└────────────────┴──────────────────────────────────────────────────────────────────┘
 ```
+On phones (≤ 760 px) the stage (prompt, canvas, transport) comes first and the panel stacks below it; Show me scrolls the canvas back into view.
 
 ## Controls → spec IDs
 
@@ -51,6 +47,8 @@ One screen: the **Studio** at `/`. Everything happens on one page so a new user 
 | Try a craft | Menu: Woven basket, Knitted scarf, Watercolour, Clay pot. Opens `/seed/crafts/<name>.svg` in image mode. | S10 |
 | Motion (image mode only) | Sway, Breathe, Wave, Flutter (tooltip = hint). One click sets A to the rest grid and B to the motion, then generates and plays. Undo in B brings back the previous B. | S9 |
 | Learn | Opens the Learn panel at the top of the left column: Slow in, slow out / Arcs / Squash and stretch, each with a **Show me** button that uses the open image (or opens its craft), sets Smooth, generates and plays. Text: at most 2 sentences each. | S12 |
+| My gallery | Opens a panel of the last 12 exported GIFs (newest first), each with Download and Delete. Stored in IndexedDB in this browser only; nothing is uploaded. | S13 |
+| Daily prompt | One hobby-friendly idea above the canvas, the same for everyone on a given day. | S13 |
 
 ## States
 
