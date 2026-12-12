@@ -11,12 +11,15 @@ export function rejectFile(file) {
   return '';
 }
 
+// An SVG with only a viewBox can report a zero width and/or height. Fall back to the sample's 400×300
+// as a pair, so one known side is never combined with a made-up other side (that would stretch it).
+export const imageSize = (w, h) => (w > 0 && h > 0 ? [w, h] : [400, 300]);
+
 // src: an object URL or same-origin path. Resolves to { img, box, rest } ready for drawWarped.
 export async function loadImage(src) {
   const img = new Image();
   img.src = src;
   await img.decode();
-  // An SVG with only a viewBox can report no intrinsic size; fall back to the sample's 4:3 shape.
-  const box = fitBox(img.naturalWidth || 400, img.naturalHeight || 300);
+  const box = fitBox(...imageSize(img.naturalWidth, img.naturalHeight));
   return { img, box, rest: makeGrid(...box) };
 }
