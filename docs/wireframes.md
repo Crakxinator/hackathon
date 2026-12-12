@@ -1,3 +1,64 @@
 # Wireframes (Criterion B iv): owned by claude-pro
 
-One section per screen. For each: purpose, spec IDs served, layout sketch (ASCII or Mermaid), elements, states (loading/empty/error).
+One screen: the **Studio** at `/`. Everything happens on one page so a new user can load, generate and play within 60 s (S4). Canvas is the contract's fixed 640×480 view, white, dark round 3 px strokes.
+
+## Studio: layout
+
+```
+┌──────────────────────────────────────────────────────────────────────┐
+│ FrameFlow                                   [Load butterfly] (S4)    │
+├───────────────┬──────────────────────────────────────────────────────┤
+│ POSE          │                                                      │
+│ (●A) ( B )    │                                                      │
+│  S1           │               canvas 640×480                         │
+│               │      (editing A or B, or showing a played frame)     │
+│ TOOLS         │                                                      │
+│ [Draw] [Drag] │                                                      │
+│ [Undo]        │                                                      │
+│ [Duplicate    │                                                      │
+│   A → B]  S1  │                                                      │
+│ [ ] Ghost A   │                                                      │
+│     (S7)      │                                                      │
+│               ├──────────────────────────────────────────────────────┤
+│ TIMING  (S2)  │ [▶ Play] [⏸]   ◀━━━━━━━●━━━━━━━━━━━━━▶  frame 12/50  │
+│ Inbetweens    │ timeline scrubber (S3)              12 fps · loop    │
+│ [──●──] 24    │                                                      │
+│ Easing        │ status line: "Ready" / "Generating…" / error + Retry │
+│ (●smooth)     │                                                      │
+│ ( linear)     │                                     [Download GIF]   │
+│ [Generate]    │                                          (S6)        │
+└───────────────┴──────────────────────────────────────────────────────┘
+```
+
+## Controls → spec IDs
+
+| Control | Does | Serves |
+|---|---|---|
+| Pose switch A / B | Chooses which pose the canvas edits. B is disabled until it exists. | S1 |
+| Draw | Click-drag adds a stroke (2–256 points, ids `s1`, `s2`…) to A. Only in A before B exists, because B must keep A's strokes and point counts (contract). | S1 |
+| Drag | Moves the nearest vertex. Never adds, removes or reorders points. The only edit tool in B. | S1 |
+| Undo | Reverts the last stroke or drag in the current pose. | S1 |
+| Duplicate A → B | Deep-copies A into B and switches to B. If B already exists, asks before overwriting it. | S1 |
+| Ghost A | Shows A at low opacity behind B. Never drawn into frames or the GIF. Built last. | S7 |
+| Load butterfly | GET `/seed/butterfly.json`, replaces A, B, count and easing. Asks first if there are unsaved edits. | S4 |
+| Inbetweens slider | Integer 1–48, default 24. | S2, S5 |
+| Easing | linear or smooth. Default smooth. | S3 |
+| Generate | POST `/api/tween` with `{a,b,count,easing}`. | S2 |
+| Play / Pause | Ping-pong loop at 12 fps, forward then backward, no repeated endpoints (24 inbetweens = 50 frames per cycle). | S3 |
+| Scrubber | Shows any frame of the cycle. Pauses playback. | S3 |
+| Download GIF | Encodes the same 50-frame cycle at 640×480 and downloads a looping GIF. | S6 |
+
+## States
+
+| State | What the user sees |
+|---|---|
+| Empty | Canvas hint: "Draw a pose, or press Load butterfly". Generate, Play, scrubber and Download are disabled. |
+| A only | Hint: "Duplicate A → B, then drag points in B". Generate is disabled. |
+| Ready to generate | A and B exist and match. Generate is enabled. |
+| Loading | Generate shows "Generating…" and is disabled (no double submit). Editing stays possible. |
+| Stale | Any edit after generating clears the frames, stops playback and shows "Pose changed: Generate again". A response that comes back after an edit is ignored. |
+| Playing | Canvas shows the frames. Editing tools are disabled until Pause or a pose switch. |
+| Error (400) | Status line shows the server's `error.message`. A and B are kept unchanged. A Retry button sits next to the message. |
+| Error (network/5xx) | "Couldn't reach the server. Your drawings are safe." plus Retry. |
+| Preset failed | "Couldn't load the butterfly" plus Retry. Current poses are kept. |
+| Exporting | Download shows "Encoding…" and is disabled until the file is ready. |
