@@ -1,0 +1,32 @@
+# CI: claude-api replaces the TBD steps in the scaffold PR. Until then CI FAILS on purpose,
+# so a forgotten placeholder can never pass as "green".
+# Branch protection on main: require the "ci" check (it only appears after its first run), status checks only, NO required approvals.
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      # Keep ONE setup block in the scaffold PR (delete the other):
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+      # - uses: actions/setup-python@v6
+      #   with:
+      #     python-version: "3.12"
+      #     cache: pip
+      - name: Install
+        run: 'echo "TBD install (e.g. npm ci): replace in scaffold PR" && exit 1'
+      - name: Lint
+        run: 'echo "TBD lint: replace in scaffold PR" && exit 1'
+      - name: Test
+        run: 'echo "TBD test: replace in scaffold PR" && exit 1'
