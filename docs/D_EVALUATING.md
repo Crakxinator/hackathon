@@ -13,7 +13,20 @@
 | S8 | Load the sample image and upload a real PNG. Drag 3 grid points in B, generate 24 smooth. Pass if the image visibly deforms between the poses with no seams or gaps between triangles, the first and last frames match A and B, playback holds 12 fps, the exported GIF shows the warped image, and the network tab shows no image upload. Unit tests: makeGrid shape and limits, affine maps triangle corners exactly. |
 
 ## ii. Independent results
-Pending. Codex Pro checks core and UI, a fresh Fable session checks routes and humans time the demo at QA 1 and QA 2. Record ID, pass/partial/fail, evidence and bug issue here.
+### QA 1 — core and frontend (#37)
+
+Codex Pro tested [the live app](https://frameflow-6w0t.onrender.com) in headless Chrome on 2026-12-12. Timings are single warm runs. Local lint passed and all 52 tests passed with LIVE_HTTP=1. Route checks belong to Fable and first-time user timing belongs to the human testers.
+
+| ID | Result | Evidence | Bug |
+|---|---|---|---|
+| S1 | pass | Drew three horizontal lines, undid the third and duplicated A. The request retained two strokes per pose. Dragging the first B point from (100,90) to (130,110) left A and all other points unchanged. | — |
+| S2 | pass | Live counts 1, 24 and 48 returned 3, 26 and 50 frames with exact endpoints. The example midpoint was [[10,0],[20,10]]. A warm butterfly POST returned 26 frames in 75 ms. | — |
+| S3 | pass | For x=0 to 64 and count 3, frame 1 gave 16 linear and 10 smooth. The timeline ran 0 through 49 and wrapped to 0 in 4.136 s (about 12 fps). Paused, scrubbed to display 2/50 and resumed to 6/50. The decoded cycle reversed as recorded under S6. | — |
+| S4 | partial | Automated navigation, Load butterfly and Generate reached playback in 0.87 s. Moving a left upper wing vertex disabled stale playback and regeneration played the edited pose. A first-time human run is still needed for the 60 s criterion. | — |
+| S5 | partial | Intercepted one Generate request with HTTP 503. The UI offered Retry and retained both poses. Retry sent the identical edited request and played 26 frames. Separate route QA covers invalid requests and size limits. | — |
+| S6 | pass | Decoded the downloaded butterfly GIF offline. It was 640×480 with infinite looping, 50 frames and 26 distinct images. Frames 0 and 25 showed folded and open wings. Pixel hashes matched for i and 50−i across the return trip, with neither endpoint doubled. | — |
+| S7 | pass | Generated and downloaded the same butterfly with Ghost A toggled in B. The two GIF files were byte-identical. | — |
+| S8 | fail | Loaded the sample, then tested a 640×480 PNG with three B points moved. The 24 smooth request sent only grids and options. Frames 0 and 25 matched A and B, and 50 steps took 4.137 s. The GIF showed the warp but also diagonal seams. A solid PNG reproduced 726 lighter pixels in a 185,000-pixel interior region of frame 25. Grid bounds and affine corner tests passed. | [#42](https://github.com/Crakxinator/hackathon/issues/42) |
 
 ## iii. Improvements
 Prioritize broken demo steps, incorrect interpolation and lost edits. Retest affected criteria.
