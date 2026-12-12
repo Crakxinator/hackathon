@@ -21,6 +21,7 @@
       "Bash(gh pr diff:*)",
       "Bash(gh pr checks:*)",
       "Bash(npm run:*)",
+      "Bash(npm start)",
       "Bash(npm test:*)",
       "Bash(npx playwright:*)",
       "Bash(gh pr comment:*)",
