@@ -2,7 +2,7 @@
 
 **Theme:** support artistic hobbies that aren't typically big sources of income.
 **Goal:** judges understand who it's for in 10 s, see a craft come alive by 25 s, and leave remembering "made for hobbies that pay in joy, not money".
-**Setup before going on stage:** https://frameflow-6w0t.onrender.com open in Chrome (opened about 2 minutes early, because a cold start takes about 50 s), zoom 100 %, page freshly loaded. Backup video and GIFs ready in other tabs (see "If something fails").
+**Setup before going on stage:** https://frameflow-7dij.onrender.com open in Chrome (opened about 2 minutes early, because a cold start takes about 50 s), zoom 100 %, page freshly loaded. Backup video and GIFs ready in other tabs (see "If something fails").
 
 | Time | Do (exact clicks) | Say |
 |---|---|---|

@@ -21,7 +21,7 @@
 ## ii. Independent results
 ### QA 1 — core and frontend (#37)
 
-Codex Pro tested [the live app](https://frameflow-6w0t.onrender.com) in headless Chrome on 2026-12-12. Timings are single warm runs. Local lint passed and all 52 tests passed with LIVE_HTTP=1. Route checks belong to Fable and first-time user timing belongs to the human testers.
+Codex Pro tested [the live app](https://frameflow-7dij.onrender.com) in headless Chrome on 2026-12-12. Timings are single warm runs. Local lint passed and all 52 tests passed with LIVE_HTTP=1. Route checks belong to Fable and first-time user timing belongs to the human testers.
 
 | ID | Result | Evidence | Bug |
 |---|---|---|---|
@@ -33,6 +33,12 @@ Codex Pro tested [the live app](https://frameflow-6w0t.onrender.com) in headless
 | S6 | pass | Decoded the downloaded butterfly GIF offline. It was 640×480 with infinite looping, 50 frames and 26 distinct images. Frames 0 and 25 showed folded and open wings. Pixel hashes matched for i and 50−i across the return trip, with neither endpoint doubled. | — |
 | S7 | pass | Generated and downloaded the same butterfly with Ghost A toggled in B. The two GIF files were byte-identical. | — |
 | S8 | pass | Loaded the sample, then tested a 640×480 PNG with three B points moved. The 24 smooth request sent only grids and options. Frames 0 and 25 matched A and B, and 50 steps took 4.137 s. The GIF showed the warp but also diagonal seams. A solid PNG reproduced 726 lighter pixels in a 185,000-pixel interior region of frame 25. Grid bounds and affine corner tests passed. **Retest after fix #45:** the same solid-PNG scenario on the live site gives all 185,000 interior pixels uniform in frames 0, 12 and 25 (lead), and 0 seam pixels in frames 1, 13 and 26 (claude-pro, independent live check). | [#42](https://github.com/Crakxinator/hackathon/issues/42) fixed |
+| S9 | pass | Independent QA 2 (fresh agent, live site, Chrome): on the basket craft each motion (Sway, Breathe, Wave, Flutter) was playing within 132–200 ms of the click and looked like its name. Unit tests: presets stay in bounds and pass the API validator. | — |
+| S10 | pass | QA 2: all 4 crafts load in image mode and read as their craft; 2.0–2.6 KB each; no scripts or external references. Spec test serves each over HTTP. | — |
+| S11 | pass | QA 2: watercolour + Wave GIF has 250+ colours per frame, background exactly white, gradient steps invisible at 1×. Lead side-by-side: the old 3-3-2 palette banded visibly, the new one does not. Worst case 50 photo-like frames encode in 0.8 s. | — |
+| S12 | pass | QA 2: 3 lessons, 2 sentences each; Show me loads an image, sets Smooth and plays in under 0.3 s. The "user can explain slow in and out" check is for the humans. | — |
+| S13 | pass | Lead-verified in Chrome (built after QA 2, so not independent): 2 exports appear after a reload, thumbnails decode, re-download and delete work, only POST /api/tween leaves the browser, daily prompt shows. Unit tests: prompt stable per day, newest 12 kept. | — |
+| S14 | pass | Lead-verified in Chrome (not independent): dragging one stroke moves exactly that stroke 150 px and auto-plays; empty-space drag moves everything; pose A identical in every request; a click changes nothing; edge drags clamp and the server returns 200; image drags shift every grid point equally. Unit test for shiftPose and strokeAt. | — |
 
 ## iii. Improvements
 Prioritize broken demo steps, incorrect interpolation and lost edits. Retest affected criteria.
