@@ -229,4 +229,21 @@ button.round:hover:not(:disabled) { box-shadow: var(--hard-s); }
   .transport .pill { display: none; }
   .keys { display: none; }
 }
+/* Short screens (laptops, phones turned sideways): a sticky header would cover the canvas, so let it scroll away. */
+@media (max-height: 820px) { .top { position: static; } }
+/* Phones and small tablets turned sideways: compact header, panel beside the canvas, canvas fits the screen height. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .top { padding: 6px 12px; gap: 6px 12px; flex-wrap: nowrap; }
+  .logo { width: 32px; height: 32px; }
+  .top h1 { font-size: 20px; }
+  .tag, .divider { display: none; }
+  .actions { width: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .actions > * { padding: 5px 9px; font-size: 12.5px; }
+  .actions > select { padding-right: 26px; background-position: right 8px center; }
+  .studio { --stage-w: max(300px, calc((100vh - 40px) * 4 / 3)); grid-template-columns: 220px minmax(0, var(--stage-w)); gap: 14px; padding: 10px 14px 20px; }
+  .stage { order: 0; }
+  .stage > .prompt { order: 1; }
+  .panel section { padding: 10px; }
+  .keys { display: none; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
