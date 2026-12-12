@@ -1,4 +1,5 @@
 // FrameFlow studio: canvas editor, timeline and playback. Layout and states: docs/wireframes.md
+import { encodeGif } from './lib/gif.mjs';
 import { W, H, MAX_STROKES, addPoint, clamp, clone, history, matches, nearest, nextId, pingPong } from './model.js';
 
 const $ = (id) => document.getElementById(id);
@@ -17,14 +18,14 @@ const state = {
 const pose = () => state[state.pose];
 
 // ---------- rendering ----------
-function strokePath(pose, color, alpha = 1) {
-  ctx.save();
-  ctx.globalAlpha = alpha;
-  ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+function strokePath(pose, color, alpha = 1, c = ctx) {
+  c.save();
+  c.globalAlpha = alpha;
+  c.strokeStyle = color; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round';
   for (const { points } of pose) {
-    ctx.beginPath();
-    points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-    ctx.stroke();
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.stroke();
   }
   ctx.restore();
 }
@@ -84,7 +85,7 @@ function sync() {
   $('scrub').max = Math.max(0, n - 1);
   $('scrub').value = state.frame;
   $('frameOut').textContent = `frame ${n ? state.frame + 1 : 0}/${n}`;
-  $('download').disabled = true; // wired up in the export wave (S6)
+  $('download').disabled = !n || state.exporting;
   canvas.className = playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
   $('hint').textContent = state.a.length === 0 ? 'Draw a pose, or press Load butterfly'
     : !hasB ? 'Duplicate A → B, then drag points in B'
@@ -300,5 +301,40 @@ async function loadPreset() {
 }
 $('preset').onclick = loadPreset;
 $('generate').addEventListener('click', () => { state.retry = null; });
+
+// ---------- GIF export (S6) ----------
+// Same ping-pong cycle as playback, drawn fresh on white: the S7 ghost and edit handles never appear.
+// shortcut: holds every RGBA frame in memory (about 60 MB for 50 frames, 120 MB at 48 inbetweens); stream frames into the encoder if low-memory devices matter.
+async function exportGif() {
+  if (!state.cycle.length || state.exporting) return;
+  state.exporting = true;
+  $('download').textContent = 'Encoding…';
+  setStatus('Encoding GIF…', 'busy');
+  sync();
+  await new Promise(requestAnimationFrame); // let "Encoding…" paint before the encode blocks the page
+  try {
+    const off = Object.assign(document.createElement('canvas'), { width: W, height: H });
+    const c = off.getContext('2d', { willReadFrequently: true });
+    const frames = state.cycle.map((frame) => {
+      c.fillStyle = '#fff';
+      c.fillRect(0, 0, W, H);
+      strokePath(frame, '#1c1b22', 1, c);
+      return c.getImageData(0, 0, W, H).data;
+    });
+    const gif = encodeGif(frames, { width: W, height: H, delayCs: Math.round(100 / FPS) });
+    const url = URL.createObjectURL(new Blob([gif], { type: 'image/gif' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'frameflow.gif' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    state.retry = null;
+    setStatus(`GIF saved: ${frames.length} frames, ${W}×${H}, loops forever`);
+  } catch {
+    state.retry = exportGif;
+    setStatus("Couldn't make the GIF. Your animation is safe.", 'error');
+  }
+  state.exporting = false;
+  $('download').textContent = 'Download GIF';
+  sync();
+}
+$('download').onclick = exportGif;
 
 sync();
