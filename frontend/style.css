@@ -75,7 +75,7 @@ select {
 
 /* ---------- Layout ---------- */
 .studio {
-  flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
+  flex: 1; width: 100%; max-width: 2200px; margin: 0 auto;
   /* Stage width follows the window height (4:3 canvas), so canvas, timeline and Download fit one laptop screen. */
   --stage-w: max(420px, calc((100vh - 385px) * 4 / 3 + 40px));
   display: grid; grid-template-columns: 272px minmax(0, var(--stage-w)); justify-content: center; gap: 26px;
