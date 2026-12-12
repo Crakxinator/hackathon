@@ -1,6 +1,6 @@
 // FrameFlow studio: canvas editor, timeline and playback. Layout and states: docs/wireframes.md
 import { encodeGif } from './lib/gif.mjs';
-import { W, H, MAX_STROKES, addPoint, clamp, clone, history, matches, nearest, nextId, pingPong } from './model.js';
+import { W, H, MAX_STROKES, addPoint, centroid, clamp, clone, history, matches, nearest, nextId, pingPong, shiftPose, strokeAt } from './model.js';
 import { drawGrid, drawWarped } from './lib/warp.mjs';
 import { loadImage, rejectFile } from './image.js';
 import { initHobby } from './hobby.js';
@@ -52,6 +52,7 @@ function render() {
   if (state.image) drawGrid(ctx, pose()); // editor only, never in frames
   if (state.ghost && state.pose === 'b') strokePath(state.a, '#2f6f6a', 0.25); // S7: editor only, never in frames
   if (state.stroke) strokePath([{ points: state.stroke }], '#d9622b');
+  if (state.tool === 'move' && state.b) drawMoveGuide();
   if (state.tool === 'drag') { // vertex handles (drawGrid already draws them in image mode)
     ctx.fillStyle = '#d9622b';
     if (!state.image) for (const { points } of pose()) for (const [x, y] of points) ctx.fillRect(x - 2, y - 2, 4, 4);
@@ -62,6 +63,25 @@ function render() {
       ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.stroke();
     }
   }
+}
+
+// S14: where the drawing started (faint) and an arrow to where it will move. Editor only, never in frames.
+function drawMoveGuide() {
+  const only = state.move ? state.move.only : null;
+  if (!state.image && state.a.length) strokePath(only === null ? state.a : [state.a[only]], '#4c737e', 0.3);
+  const [x0, y0] = centroid(state.a, only), [x1, y1] = centroid(state.b, only);
+  const len = Math.hypot(x1 - x0, y1 - y0);
+  if (len < 6) return;
+  const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
+  ctx.save();
+  ctx.strokeStyle = ctx.fillStyle = '#c9452f'; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.setLineDash([8, 7]);
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * 10, y1 - uy * 10); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(x1, y1);
+  ctx.lineTo(x1 - ux * 16 - uy * 9, y1 - uy * 16 + ux * 9); ctx.lineTo(x1 - ux * 16 + uy * 9, y1 - uy * 16 - ux * 9);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.arc(x0, y0, 5, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
 }
 
 // ---------- UI state ----------
@@ -78,13 +98,14 @@ function sync() {
     $(id).classList.toggle('on', state.pose === p);
     $(id).setAttribute('aria-checked', state.pose === p);
   }
-  for (const [id, t] of [['toolDraw', 'draw'], ['toolDrag', 'drag']]) {
+  for (const [id, t] of [['toolDraw', 'draw'], ['toolDrag', 'drag'], ['toolMove', 'move']]) {
     $(id).classList.toggle('on', state.tool === t);
     $(id).setAttribute('aria-checked', state.tool === t);
   }
   // Drawing only in A before B exists: B must keep A's strokes and point counts (contract).
   $('toolDraw').disabled = playing || state.pose === 'b' || hasB || !!state.image;
   $('toolDrag').disabled = playing;
+  $('toolMove').disabled = state.a.length === 0; // stays usable while playing: pressing the canvas pauses (S14)
   $('undo').disabled = playing || state.hist[state.pose].size === 0;
   $('dup').disabled = playing || state.a.length === 0;
   $('generate').disabled = state.loading || !matches(state.a, state.b) || state.a.length === 0;
@@ -99,8 +120,9 @@ function sync() {
   $('frameOut').textContent = `frame ${n ? state.frame + 1 : 0}/${n}`;
   $('download').disabled = !n || state.exporting;
   $('motion').hidden = !state.image; // S9 motions bend an image grid only
-  canvas.className = playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
+  canvas.className = state.tool === 'move' && state.a.length ? 'move' : playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
   $('hint').textContent = state.a.length === 0 ? 'Draw a pose, load the butterfly, or upload an image'
+    : state.tool === 'move' && !state.move ? (playing || state.frames ? '' : state.image ? 'Drag the picture to where it should go' : 'Drag the drawing, or one stroke, to where it should go')
     : !hasB ? 'Duplicate A → B, then drag points in B'
     : (state.pose === 'b' && !state.frames && !state.loading) ? (state.image ? 'Drag grid points in B to bend the image, then Generate' : 'Drag points in B, then Generate') : '';
   render();
@@ -127,10 +149,19 @@ function toCanvas(e) {
 }
 
 canvas.addEventListener('pointerdown', (e) => {
+  if (state.tool === 'move' && state.a.length) { // S14: pressing pauses, so you can grab it straight from the loop
+    stop();
+    state.scrubbing = false;
+  }
   if (state.timer) return;
   if (state.scrubbing) { state.scrubbing = false; }
   const [x, y] = toCanvas(e);
-  if (state.tool === 'draw') {
+  if (state.tool === 'move') {
+    if (!state.a.length) return;
+    const from = state.b ?? state.a; // without a B yet, B starts as a copy of A (as with Duplicate)
+    const only = state.image ? null : strokeAt(from, x, y); // a stroke, or the whole drawing / picture
+    state.move = { x0: x, y0: y, only, orig: clone(from), hadB: !!state.b, moved: false };
+  } else if (state.tool === 'draw') {
     if (state.pose !== 'a' || state.b) return;
     if (state.a.length >= MAX_STROKES) return setStatus(`Max ${MAX_STROKES} strokes`, 'error');
     state.stroke = [];
@@ -147,7 +178,20 @@ canvas.addEventListener('pointerdown', (e) => {
 
 canvas.addEventListener('pointermove', (e) => {
   const [x, y] = toCanvas(e);
-  if (state.stroke) { if (addPoint(state.stroke, x, y)) render(); }
+  if (state.move) {
+    const m = state.move;
+    if (!m.moved) {
+      if (Math.hypot(x - m.x0, y - m.y0) <= 3) return; // still a click: change nothing yet
+      m.moved = true;
+      $('hint').textContent = ''; // the arrow says it all while dragging
+      if (m.hadB) state.hist.b.push(m.orig); // undo brings back the previous B
+      else state.hist.a.clear(); // B is born now; undoing strokes in A would break the A/B match
+      state.pose = 'b';
+      invalidate();
+    }
+    state.b = shiftPose(m.orig, x - m.x0, y - m.y0, m.only);
+    render();
+  } else if (state.stroke) { if (addPoint(state.stroke, x, y)) render(); }
   else if (state.drag) {
     const pt = pose()[state.drag.s].points[state.drag.p];
     [pt[0], pt[1]] = [Math.min(W, Math.max(0, x)), Math.min(H, Math.max(0, y))];
@@ -157,6 +201,14 @@ canvas.addEventListener('pointermove', (e) => {
 });
 
 function endPointer() {
+  if (state.move) { // S14: let go and it animates from where it was to where you dropped it
+    const { moved } = state.move;
+    state.move = null;
+    if (!moved) { sync(); return; } // a click, not a drag: nothing changed
+    sync();
+    generate();
+    return;
+  }
   if (state.stroke) {
     if (state.stroke.length >= 2) {
       state.hist.a.push(state.a);
@@ -203,6 +255,7 @@ $('poseA').onclick = () => { edit(); state.pose = 'a'; state.tool = state.b ? 'd
 $('poseB').onclick = () => { edit(); state.pose = 'b'; state.tool = 'drag'; sync(); };
 $('toolDraw').onclick = () => { edit(); state.tool = 'draw'; sync(); };
 $('toolDrag').onclick = () => { edit(); state.tool = 'drag'; sync(); };
+$('toolMove').onclick = () => { edit(); state.tool = 'move'; sync(); };
 $('ghost').onchange = (e) => { state.ghost = e.target.checked; render(); };
 
 $('undo').onclick = () => {

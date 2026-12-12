@@ -51,3 +51,43 @@ export function history() {
     get size() { return stack.length; },
   };
 }
+
+// ---------- Move tool (S14) ----------
+// Distance from point (x, y) to segment a-b.
+function segDist(x, y, [ax, ay], [bx, by]) {
+  const dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+  const t = len2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / len2)) : 0;
+  return Math.hypot(x - (ax + t * dx), y - (ay + t * dy));
+}
+
+// Index of the stroke whose line passes nearest (x, y) within radius, or null (then the whole drawing moves).
+export function strokeAt(pose, x, y, radius = HIT_RADIUS) {
+  let best = null, bestD = radius;
+  pose.forEach(({ points }, s) => {
+    for (let i = 0; i < points.length - 1; i++) {
+      const d = segDist(x, y, points[i], points[i + 1]);
+      if (d <= bestD) { bestD = d; best = s; }
+    }
+  });
+  return best;
+}
+
+// Shift every point of the pose (or only stroke `only`) by (dx, dy). The shift is limited so the
+// moved points stay inside the 640x480 view (the API rejects anything outside). Returns a new pose.
+export function shiftPose(pose, dx, dy, only = null) {
+  const moved = (s) => only === null || s === only;
+  const pts = pose.flatMap((stroke, s) => (moved(s) ? stroke.points : []));
+  if (pts.length) {
+    const xs = pts.map(([x]) => x), ys = pts.map(([, y]) => y);
+    dx = Math.min(W - Math.max(...xs), Math.max(-Math.min(...xs), dx));
+    dy = Math.min(H - Math.max(...ys), Math.max(-Math.min(...ys), dy));
+  }
+  return pose.map(({ id, points }, s) => ({ id, points: points.map(([x, y]) => (moved(s) ? [x + dx, y + dy] : [x, y])) }));
+}
+
+// Centre of the points that move (for the direction arrow).
+export function centroid(pose, only = null) {
+  const pts = pose.flatMap((stroke, s) => (only === null || s === only ? stroke.points : []));
+  if (!pts.length) return [W / 2, H / 2];
+  return [pts.reduce((a, [x]) => a + x, 0) / pts.length, pts.reduce((a, [, y]) => a + y, 0) / pts.length];
+}

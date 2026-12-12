@@ -16,6 +16,7 @@
 | S11 | Export a GIF of the watercolour sample and of a photo. Pass if no visible banding in smooth gradients (compare with the 3-3-2 export) and white stays exactly white. Unit round-trip test passes. |
 | S12 | Click each lesson. Pass if it loads, plays and explains the principle in at most 2 sentences, and a first-time user can say what slow in and out means afterwards. |
 | S13 | Export 2 GIFs, reload the page. Pass if both appear in the gallery and re-download, nothing is sent to the server, and the daily prompt shows. |
+| S14 | Draw 2 strokes, choose Move, drag one stroke 150 px right. Pass if it plays without pressing Generate, only that stroke moves, A is unchanged, a click without dragging changes nothing, dragging past the edge is clamped (server returns 200), and dragging an image moves every grid point equally. Unit test: shiftPose bounds, single-stroke move, no mutation; strokeAt hits along lines. |
 
 ## ii. Independent results
 ### QA 1 — core and frontend (#37)
