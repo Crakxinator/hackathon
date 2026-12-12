@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-labelledby="t d">
+  <title id="t">Watercolour landscape</title>
+  <desc id="d">A soft watercolour sunset with layered hills, a lake and a small sailboat.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7b6cc8"/><stop offset=".55" stop-color="#f29e8e"/><stop offset="1" stop-color="#ffd59e"/></linearGradient>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b8a0"/><stop offset="1" stop-color="#5a7fc0"/></linearGradient>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3"/></filter>
+    <filter id="wash"><feGaussianBlur stdDeviation="1.2"/></filter>
+  </defs>
+  <rect width="400" height="300" fill="#fbf7ef"/>
+  <rect x="16" y="16" width="368" height="268" rx="6" fill="url(#sky)" filter="url(#wash)"/>
+  <circle cx="270" cy="118" r="34" fill="#fff1c1" opacity=".9" filter="url(#soft)"/>
+  <path d="M16 170 C70 120 120 140 170 118 C220 98 280 150 384 128 L384 200 L16 200 Z" fill="#9b6fb0" opacity=".75" filter="url(#soft)"/>
+  <path d="M16 186 C90 150 150 176 220 156 C290 136 330 170 384 160 L384 210 L16 210 Z" fill="#5f5aa2" opacity=".8" filter="url(#soft)"/>
+  <rect x="16" y="200" width="368" height="84" fill="url(#lake)" opacity=".85" filter="url(#wash)"/>
+  <g fill="#fff6dc" opacity=".55" filter="url(#wash)"><rect x="236" y="214" width="68" height="3" rx="1.5"/><rect x="248" y="226" width="44" height="3" rx="1.5"/><rect x="256" y="238" width="28" height="3" rx="1.5"/></g>
+  <path d="M130 246 L170 246 L162 256 L138 256 Z" fill="#3c3355"/>
+  <path d="M150 244 L150 206 L172 240 Z" fill="#fff8ea"/>
+  <path d="M148 244 L148 214 L132 240 Z" fill="#f29e8e"/>
+  <path d="M60 60 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#3c3355" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M92 76 q5 -4 10 0 q5 -4 10 0" fill="none" stroke="#3c3355" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
