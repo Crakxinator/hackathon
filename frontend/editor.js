@@ -149,12 +149,9 @@ function toCanvas(e) {
 }
 
 canvas.addEventListener('pointerdown', (e) => {
-  if (state.tool === 'move' && state.a.length) { // S14: pressing pauses, so you can grab it straight from the loop
-    stop();
-    state.scrubbing = false;
-  }
-  if (state.timer) return;
-  if (state.scrubbing) { state.scrubbing = false; }
+  // S14: Move works straight from the loop; playback only stops once a real drag starts (see pointermove).
+  if (state.timer && state.tool !== 'move') return;
+  if (state.scrubbing && state.tool !== 'move') { state.scrubbing = false; }
   const [x, y] = toCanvas(e);
   if (state.tool === 'move') {
     if (!state.a.length) return;
@@ -183,6 +180,7 @@ canvas.addEventListener('pointermove', (e) => {
     if (!m.moved) {
       if (Math.hypot(x - m.x0, y - m.y0) <= 3) return; // still a click: change nothing yet
       m.moved = true;
+      stop(); state.scrubbing = false; // a real drag: now pause and show the poses
       $('hint').textContent = ''; // the arrow says it all while dragging
       if (m.hadB) state.hist.b.push(m.orig); // undo brings back the previous B
       else state.hist.a.clear(); // B is born now; undoing strokes in A would break the A/B match
@@ -255,7 +253,8 @@ $('poseA').onclick = () => { edit(); state.pose = 'a'; state.tool = state.b ? 'd
 $('poseB').onclick = () => { edit(); state.pose = 'b'; state.tool = 'drag'; sync(); };
 $('toolDraw').onclick = () => { edit(); state.tool = 'draw'; sync(); };
 $('toolDrag').onclick = () => { edit(); state.tool = 'drag'; sync(); };
-$('toolMove').onclick = () => { edit(); state.tool = 'move'; sync(); };
+// Move always edits pose B (when it exists), so a press hits the drawing that is on screen.
+$('toolMove').onclick = () => { edit(); state.tool = 'move'; if (state.b) state.pose = 'b'; sync(); };
 $('ghost').onchange = (e) => { state.ghost = e.target.checked; render(); };
 
 $('undo').onclick = () => {
