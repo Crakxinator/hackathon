@@ -9,6 +9,7 @@ Hobby crafts aren't usually a big source of income, so people do them for the lo
 
 ## What it does
 - **One-click motion for your craft.** Upload a photo (or try a woven basket, a knitted scarf, a watercolour or a clay pot) and pick **Sway**, **Breathe**, **Wave** or **Flutter**.
+- **Up to four poses.** Add C and D for a longer movement; the previous pose shows faintly while you edit.
 - **Drag it somewhere.** Pick **Move**, drag your drawing (or one stroke) and let go: it glides there on a loop.
 - **Bend it your way.** Drag a grid over the picture to make your own motion. *Smooth* or *linear* timing, up to 48 in-between frames, a 12 fps loop.
 - **Share it.** Download a looping GIF that plays anywhere, offline.

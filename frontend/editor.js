@@ -1,6 +1,6 @@
 // FrameFlow studio: canvas editor, timeline and playback. Layout and states: docs/wireframes.md
 import { encodeGif } from './lib/gif.mjs';
-import { W, H, MAX_STROKES, addPoint, centroid, clamp, clone, history, matches, nearest, nextId, pingPong, shiftPose, strokeAt } from './model.js';
+import { W, H, MAX_STROKES, addPoint, centroid, clamp, clone, history, matches, nearest, nextId, pingPong, shiftPose, strokeAt, KEYS, prevKey, joinSegments } from './model.js';
 import { drawGrid, drawWarped } from './lib/warp.mjs';
 import { loadImage, rejectFile } from './image.js';
 import { initHobby } from './hobby.js';
@@ -12,14 +12,17 @@ const ctx = canvas.getContext('2d');
 const FPS = 12;
 
 const state = {
-  a: [], b: null, pose: 'a', tool: 'draw',
-  hist: { a: history(), b: history() },
+  a: [], b: null, c: null, d: null, pose: 'a', tool: 'draw',
+  hist: { a: history(), b: history(), c: history(), d: history() },
   count: 24, easing: 'smooth',
   frames: null, cycle: [], frame: 0, timer: null,
-  req: 0, loading: false, dirty: false, ghost: false,
+  req: 0, loading: false, dirty: false, ghost: true,
   stroke: null, drag: null, lastAction: null, sel: 0, image: null, edits: 0, load: 0,
 };
 const pose = () => state[state.pose];
+const poses = () => KEYS.map((k) => state[k]).filter(Boolean); // A, B, C, D in order
+const ready = () => !!state.b && poses().every((p) => matches(state.a, p));
+const moveKey = () => (state.pose === 'a' ? 'b' : state.pose); // Move edits the shown pose, or B from A
 
 // ---------- rendering ----------
 function strokePath(pose, color, alpha = 1, c = ctx) {
@@ -50,9 +53,10 @@ function render() {
   }
   drawFrame(pose());
   if (state.image) drawGrid(ctx, pose()); // editor only, never in frames
-  if (state.ghost && state.pose === 'b') strokePath(state.a, '#2f6f6a', 0.25); // S7: editor only, never in frames
+  const prev = state[prevKey(state.pose)];
+  if (state.ghost && prev && !state.image) strokePath(prev, '#2f6f6a', 0.25); // onion skin of the previous pose: editor only, never in frames
   if (state.stroke) strokePath([{ points: state.stroke }], '#d9622b');
-  if (state.tool === 'move' && state.b) drawMoveGuide();
+  if (state.tool === 'move' && state[moveKey()]) drawMoveGuide();
   if (state.tool === 'drag') { // vertex handles (drawGrid already draws them in image mode)
     ctx.fillStyle = '#d9622b';
     if (!state.image) for (const { points } of pose()) for (const [x, y] of points) ctx.fillRect(x - 2, y - 2, 4, 4);
@@ -67,9 +71,9 @@ function render() {
 
 // S14: where the drawing started (faint) and an arrow to where it will move. Editor only, never in frames.
 function drawMoveGuide() {
-  const only = state.move ? state.move.only : null;
-  if (!state.image && state.a.length) strokePath(only === null ? state.a : [state.a[only]], '#4c737e', 0.3);
-  const [x0, y0] = centroid(state.a, only), [x1, y1] = centroid(state.b, only);
+  const only = state.move ? state.move.only : null, k = moveKey(), from = state[prevKey(k)], to = state[k];
+  if (!state.image && from.length) strokePath(only === null ? from : [from[only]], '#4c737e', 0.3);
+  const [x0, y0] = centroid(from, only), [x1, y1] = centroid(to, only);
   const len = Math.hypot(x1 - x0, y1 - y0);
   if (len < 6) return;
   const ux = (x1 - x0) / len, uy = (y1 - y0) / len;
@@ -94,7 +98,9 @@ function setStatus(text, kind = '') {
 function sync() {
   const hasB = !!state.b, playing = !!state.timer;
   $('poseB').disabled = !hasB;
-  for (const [id, p] of [['poseA', 'a'], ['poseB', 'b']]) {
+  $('poseC').disabled = !state.b; // pressing C (or D) the first time adds it as a copy of the pose before
+  $('poseD').disabled = !state.c;
+  for (const [id, p] of [['poseA', 'a'], ['poseB', 'b'], ['poseC', 'c'], ['poseD', 'd']]) {
     $(id).classList.toggle('on', state.pose === p);
     $(id).setAttribute('aria-checked', state.pose === p);
   }
@@ -103,12 +109,12 @@ function sync() {
     $(id).setAttribute('aria-checked', state.tool === t);
   }
   // Drawing only in A before B exists: B must keep A's strokes and point counts (contract).
-  $('toolDraw').disabled = playing || state.pose === 'b' || hasB || !!state.image;
+  $('toolDraw').disabled = playing || state.pose !== 'a' || hasB || !!state.image;
   $('toolDrag').disabled = playing;
   $('toolMove').disabled = state.a.length === 0; // stays usable while playing: pressing the canvas pauses (S14)
   $('undo').disabled = playing || state.hist[state.pose].size === 0;
   $('dup').disabled = playing || state.a.length === 0;
-  $('generate').disabled = state.loading || !matches(state.a, state.b) || state.a.length === 0;
+  $('generate').disabled = state.loading || !ready() || state.a.length === 0;
   $('generate').textContent = state.loading ? 'Generating…' : 'Generate';
   const n = state.cycle.length;
   $('play').disabled = !n;
@@ -155,9 +161,9 @@ canvas.addEventListener('pointerdown', (e) => {
   const [x, y] = toCanvas(e);
   if (state.tool === 'move') {
     if (!state.a.length) return;
-    const from = state.b ?? state.a; // without a B yet, B starts as a copy of A (as with Duplicate)
+    const k = moveKey(), from = state[k] ?? state[prevKey(k)]; // a new pose starts as a copy of the one before
     const only = state.image ? null : strokeAt(from, x, y); // a stroke, or the whole drawing / picture
-    state.move = { x0: x, y0: y, only, orig: clone(from), hadB: !!state.b, moved: false };
+    state.move = { x0: x, y0: y, only, k, orig: clone(from), hadB: !!state[k], moved: false };
   } else if (state.tool === 'draw') {
     if (state.pose !== 'a' || state.b) return;
     if (state.a.length >= MAX_STROKES) return setStatus(`Max ${MAX_STROKES} strokes`, 'error');
@@ -182,12 +188,12 @@ canvas.addEventListener('pointermove', (e) => {
       m.moved = true;
       stop(); state.scrubbing = false; // a real drag: now pause and show the poses
       $('hint').textContent = ''; // the arrow says it all while dragging
-      if (m.hadB) state.hist.b.push(m.orig); // undo brings back the previous B
-      else state.hist.a.clear(); // B is born now; undoing strokes in A would break the A/B match
-      state.pose = 'b';
+      if (m.hadB) state.hist[m.k].push(m.orig); // undo brings back the previous version of this pose
+      else if (m.k === 'b') state.hist.a.clear(); // B is born now; undoing strokes in A would break the A/B match
+      state.pose = m.k;
       invalidate();
     }
-    state.b = shiftPose(m.orig, x - m.x0, y - m.y0, m.only);
+    state[m.k] = shiftPose(m.orig, x - m.x0, y - m.y0, m.only);
     render();
   } else if (state.stroke) { if (addPoint(state.stroke, x, y)) render(); }
   else if (state.drag) {
@@ -251,10 +257,29 @@ canvas.addEventListener('blur', render);
 const edit = () => { stop(); state.scrubbing = false; };
 $('poseA').onclick = () => { edit(); state.pose = 'a'; state.tool = state.b ? 'drag' : state.tool; sync(); };
 $('poseB').onclick = () => { edit(); state.pose = 'b'; state.tool = 'drag'; sync(); };
+for (const k of ['c', 'd']) {
+  $('pose' + k.toUpperCase()).onclick = () => {
+    edit();
+    if (!state[k]) { state[k] = clone(state[prevKey(k)]); invalidate(); setStatus(`Pose ${k.toUpperCase()} added: bend or move it, then Generate`); }
+    state.pose = k; state.tool = state.tool === 'move' ? 'move' : 'drag';
+    sync();
+  };
+}
+// Back to draw mode: clear the image, all poses and frames, and start a fresh drawing.
+$('newDrawing').onclick = () => {
+  if (state.dirty && state.a.length && !confirm('Start a new drawing? Your current poses will be cleared.')) return;
+  stop();
+  state.req++; state.load++; // ignore any reply or image still on its way
+  if (state.image?.url) URL.revokeObjectURL(state.image.url);
+  Object.assign(state, { image: null, a: [], b: null, c: null, d: null, pose: 'a', tool: 'draw', frames: null, cycle: [], frame: 0, loading: false, dirty: false, scrubbing: false, sel: 0 });
+  KEYS.forEach((k) => state.hist[k].clear());
+  setStatus('New drawing: draw your first pose');
+  sync();
+};
 $('toolDraw').onclick = () => { edit(); state.tool = 'draw'; sync(); };
 $('toolDrag').onclick = () => { edit(); state.tool = 'drag'; sync(); };
 // Move always edits pose B (when it exists), so a press hits the drawing that is on screen.
-$('toolMove').onclick = () => { edit(); state.tool = 'move'; if (state.b) state.pose = 'b'; sync(); };
+$('toolMove').onclick = () => { edit(); state.tool = 'move'; if (state.b && state.pose === 'a') state.pose = 'b'; sync(); };
 $('ghost').onchange = (e) => { state.ghost = e.target.checked; render(); };
 
 $('undo').onclick = () => {
@@ -291,28 +316,34 @@ for (const r of document.querySelectorAll('input[name=easing]')) {
 
 // ---------- generate (S2, S5) ----------
 async function generate() {
-  if (!matches(state.a, state.b)) return;
+  if (!ready()) return;
   const id = ++state.req;
+  const list = poses();
   state.loading = true;
   setStatus('Generating…', 'busy');
   sync();
   try {
-    const res = await fetch('/api/tween', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ a: state.a, b: state.b, count: state.count, easing: state.easing }),
-    });
-    const body = await res.json().catch(() => null);
+    // One request per neighbouring pair (A->B, B->C, C->D); the API itself is unchanged.
+    const replies = await Promise.all(list.slice(1).map(async (b, i) => {
+      const res = await fetch('/api/tween', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ a: list[i], b, count: state.count, easing: state.easing }),
+      });
+      return { res, body: await res.json().catch(() => null) };
+    }));
     if (id !== state.req) return; // pose changed while waiting: ignore stale response
-    if (!res.ok) {
-      const msg = res.status < 500 && body?.error?.message ? body.error.message : "Couldn't reach the server. Your work is safe.";
+    const bad = replies.find((r) => !r.res.ok);
+    if (bad) {
+      const msg = bad.res.status < 500 && bad.body?.error?.message ? bad.body.error.message : "Couldn't reach the server. Your work is safe.";
       return fail(msg);
     }
-    state.frames = body.frames;
-    state.cycle = pingPong(body.frames);
+    const frames = joinSegments(replies.map((r) => r.body.frames));
+    state.frames = frames;
+    state.cycle = pingPong(frames);
     state.frame = 0;
     state.loading = false; // dirty stays: generating is not saving (preset still asks first)
-    setStatus(`${body.frames.length - 2} in-betweens · ${state.easing} · playing`);
+    setStatus(`${list.length > 2 ? `${list.length} poses · ` : ''}${state.count} in-betweens · ${state.easing} · playing`);
     play();
   } catch {
     if (id === state.req) fail("Couldn't reach the server. Your work is safe.");
@@ -360,11 +391,11 @@ async function loadPreset() {
     if (state.image?.url) URL.revokeObjectURL(state.image.url);
     state.load++; // an image still decoding must not replace the butterfly
     Object.assign(state, {
-      image: null, a: clone(p.a), b: clone(p.b), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
+      image: null, a: clone(p.a), b: clone(p.b), c: null, d: null, pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
       loading: false, dirty: false, scrubbing: false,
       count: p.count ?? 24, easing: p.easing ?? 'smooth',
     });
-    state.hist.a.clear(); state.hist.b.clear();
+    KEYS.forEach((k) => state.hist[k].clear());
     $('count').value = state.count; $('countOut').textContent = state.count;
     setEasing(state.easing);
     state.retry = null;
@@ -398,10 +429,10 @@ async function useImage(src, label, retry = null) {
     image.url = blob ? src : null;
     image.label = label;
     Object.assign(state, {
-      image, a: clone(image.rest), b: clone(image.rest), pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
+      image, a: clone(image.rest), b: clone(image.rest), c: null, d: null, pose: 'b', tool: 'drag', frames: null, cycle: [], frame: 0,
       loading: false, dirty: false, scrubbing: false, sel: 0,
     });
-    state.hist.a.clear(); state.hist.b.clear();
+    KEYS.forEach((k) => state.hist[k].clear());
     state.retry = null;
     setStatus('Image ready: drag grid points in B, then Generate');
     sync();

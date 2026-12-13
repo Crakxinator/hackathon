@@ -63,3 +63,10 @@ test('S14: shiftPose moves everything, or one stroke, and never leaves the view'
   assert.equal(strokeAt(pose, 600, 50), null, 'empty space -> null (move all)');
   assert.deepEqual(centroid(pose, 0), [150, 125]);
 });
+
+test('poses A-D: segments join without repeating the shared poses', async () => {
+  const { joinSegments, prevKey } = await import('./model.js');
+  assert.deepEqual(joinSegments([[0, 1, 2], [2, 3, 4], [4, 5, 6]]), [0, 1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(joinSegments([[0, 1, 2]]), [0, 1, 2]);
+  assert.deepEqual([prevKey('a'), prevKey('b'), prevKey('d')], [null, 'a', 'c']);
+});

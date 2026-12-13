@@ -60,6 +60,8 @@
         <div class="seg" role="radiogroup" aria-label="Pose">
           <button id="poseA" class="on" role="radio" aria-checked="true">A</button>
           <button id="poseB" role="radio" aria-checked="false" disabled>B</button>
+          <button id="poseC" role="radio" aria-checked="false" disabled title="Add a third pose (starts as a copy of B)">C</button>
+          <button id="poseD" role="radio" aria-checked="false" disabled title="Add a fourth pose (starts as a copy of C)">D</button>
         </div>
       </section>
 
@@ -79,12 +81,13 @@
           <button id="undo" disabled>↶ Undo</button>
           <button id="dup" disabled>Duplicate A → B</button>
         </div>
-        <label class="check"><input type="checkbox" id="ghost"> Ghost A</label>
+        <label class="check"><input type="checkbox" id="ghost" checked> Show previous pose</label>
+        <button id="newDrawing" title="Clear everything and go back to drawing">✏️ New drawing</button>
       </section>
 
       <section>
         <h2>Timing</h2>
-        <label for="count" class="count">In-betweens <output id="countOut">24</output></label>
+        <label for="count" class="count" title="How many frames are drawn between each pair of poses. More = smoother and slower.">In-betweens <output id="countOut">24</output></label>
         <input type="range" id="count" min="1" max="48" step="1" value="24">
         <fieldset class="seg" aria-label="Easing">
           <label><input type="radio" name="easing" value="smooth" checked> Smooth</label>

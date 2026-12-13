@@ -16,7 +16,7 @@ export function initHobby({ state, useImage, generate, invalidate, setEasing }) 
   function animate(a, b) {
     const dirty = state.dirty;
     state.hist.b.push(state.b);
-    Object.assign(state, { a, b, pose: 'b', tool: 'drag' });
+    Object.assign(state, { a, b, c: null, d: null, pose: 'b', tool: 'drag' }); // a motion is a fresh A-B pair
     invalidate();
     state.dirty = dirty;
     generate();
