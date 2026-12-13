@@ -25,10 +25,10 @@ const ready = () => !!state.b && poses().every((p) => matches(state.a, p));
 const moveKey = () => (state.pose === 'a' ? 'b' : state.pose); // Move edits the shown pose, or B from A
 
 // ---------- rendering ----------
-function strokePath(pose, color, alpha = 1, c = ctx) {
+function strokePath(pose, color, alpha = 1, c = ctx, width = 3) {
   c.save();
   c.globalAlpha = alpha;
-  c.strokeStyle = color; c.lineWidth = 3; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = color; c.lineWidth = width; c.lineCap = 'round'; c.lineJoin = 'round';
   for (const { points } of pose) {
     c.beginPath();
     points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
@@ -51,10 +51,11 @@ function render() {
     drawFrame(state.cycle[state.frame]);
     return;
   }
+  const prev = state[prevKey(state.pose)];
+  // Onion skin: the previous pose as a wide orange halo under the current one, visible even where they overlap. Editor only.
+  if (state.ghost && prev && !state.image) strokePath(prev, '#f29e4c', 0.55, ctx, 10);
   drawFrame(pose());
   if (state.image) drawGrid(ctx, pose()); // editor only, never in frames
-  const prev = state[prevKey(state.pose)];
-  if (state.ghost && prev && !state.image) strokePath(prev, '#2f6f6a', 0.25); // onion skin of the previous pose: editor only, never in frames
   if (state.stroke) strokePath([{ points: state.stroke }], '#d9622b');
   if (state.tool === 'move' && state[moveKey()]) drawMoveGuide();
   if (state.tool === 'drag') { // vertex handles (drawGrid already draws them in image mode)
@@ -113,7 +114,9 @@ function sync() {
   $('toolDrag').disabled = playing;
   $('toolMove').disabled = state.a.length === 0; // stays usable while playing: pressing the canvas pauses (S14)
   $('undo').disabled = playing || state.hist[state.pose].size === 0;
+  const dupTo = state.pose === 'a' ? 'b' : state.pose, dupFrom = prevKey(dupTo);
   $('dup').disabled = playing || state.a.length === 0;
+  $('dup').textContent = `Copy ${dupFrom.toUpperCase()} → ${dupTo.toUpperCase()}`;
   $('generate').disabled = state.loading || !ready() || state.a.length === 0;
   $('generate').textContent = state.loading ? 'Generating…' : 'Generate';
   const n = state.cycle.length;
@@ -129,7 +132,7 @@ function sync() {
   canvas.className = state.tool === 'move' && state.a.length ? 'move' : playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
   $('hint').textContent = state.a.length === 0 ? 'Try a craft, upload a photo of your work, or draw a pose'
     : state.tool === 'move' && !state.move ? (playing || state.frames ? '' : state.image ? 'Drag the picture to where it should go' : 'Drag the drawing, or one stroke, to where it should go')
-    : !hasB ? 'Duplicate A → B, then drag points in B'
+    : !hasB ? 'Copy A → B, then drag points in B'
     : (state.pose === 'b' && !state.frames && !state.loading) ? (state.image ? 'Drag grid points in B to bend the image, then Generate' : 'Drag points in B, then Generate') : '';
   render();
 }
@@ -290,14 +293,16 @@ $('undo').onclick = () => {
   sync();
 };
 
+// Copy the pose before into the selected pose (A → B from A, B → C on C, C → D on D).
 $('dup').onclick = () => {
-  if (state.b && !confirm('Replace pose B with a fresh copy of A?')) return;
-  if (state.b) state.hist.b.push(state.b);
-  state.b = clone(state.a);
-  state.hist.a.clear(); // undoing strokes in A now would break the A/B match the contract needs
-  state.pose = 'b'; state.tool = 'drag';
+  const to = state.pose === 'a' ? 'b' : state.pose, from = prevKey(to), T = to.toUpperCase();
+  if (state[to] && !confirm(`Replace pose ${T} with a fresh copy of ${from.toUpperCase()}?`)) return;
+  if (state[to]) state.hist[to].push(state[to]);
+  state[to] = clone(state[from]);
+  if (to === 'b') state.hist.a.clear(); // undoing strokes in A now would break the A/B match the contract needs
+  state.pose = to; state.tool = 'drag';
   invalidate();
-  setStatus('Drag points in B to make the second pose');
+  setStatus(`Drag points in ${T} to make the next pose`);
   sync();
 };
 

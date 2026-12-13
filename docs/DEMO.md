@@ -31,7 +31,7 @@
 | Failure | Do this |
 |---|---|
 | Live link down or slow | Run `npm start` on the laptop and use http://127.0.0.1:3000. The demo is identical |
-| A button is missing (a feature didn't ship) | Skip that row. Sample image plus dragging grid points still shows a craft coming alive |
+| A button is missing (a feature didn't ship) | Skip that row. Try a craft plus dragging grid points still shows a craft coming alive |
 | Upload fails | Use **Try a craft** instead. Those images are bundled with the app |
 | Anything else | Play the backup video (Desktop\hackathon\demo-backup on the lead's PC, re-recorded after the reframe), then show a GIF |
 
