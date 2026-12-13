@@ -256,3 +256,7 @@ button.round:hover:not(:disabled) { box-shadow: var(--hard-s); }
   .keys { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+/* Active pose/tool keeps its highlight under the pointer too (hover used to fade it). */
+.seg button.on:hover:not(:disabled) { background: var(--mint); }
+/* Legend for the onion skin colour */
+.swatch { display: inline-block; width: 18px; height: 6px; border-radius: 3px; background: #f29e4c; opacity: .7; vertical-align: middle; }
