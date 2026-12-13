@@ -75,8 +75,10 @@ select {
 
 /* ---------- Layout ---------- */
 .studio {
-  flex: 1; width: 100%; max-width: 1240px; margin: 0 auto;
-  display: grid; grid-template-columns: 272px minmax(0, 1fr); gap: 26px;
+  flex: 1; width: 100%; max-width: 2200px; margin: 0 auto;
+  /* Stage width follows the window height (4:3 canvas), so canvas, timeline and Download fit one laptop screen. */
+  --stage-w: max(420px, calc((100vh - 385px) * 4 / 3 + 40px));
+  display: grid; grid-template-columns: 272px minmax(0, var(--stage-w)); justify-content: center; gap: 26px;
   padding: 26px clamp(14px, 3vw, 32px) 32px;
 }
 .panel { display: flex; flex-direction: column; gap: 16px; }
@@ -127,8 +129,7 @@ input[type=range]:disabled { cursor: not-allowed; opacity: .5; }
 
 /* ---------- Stage ---------- */
 .stage { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-/* Keep canvas, timeline and Download on one laptop screen: width follows the window height (4:3 canvas). */
-.stage > * { width: 100%; max-width: max(420px, calc((100vh - 385px) * 4 / 3 + 40px)); align-self: center; }
+.stage > * { width: 100%; }
 .stage > .prompt { width: auto; align-self: center; }
 .prompt {
   position: relative; margin: 0; padding: 11px 16px 11px 44px;
@@ -185,6 +186,16 @@ button.round:hover:not(:disabled) { box-shadow: var(--hard-s); }
 .learn article button { padding: 6px 12px; font-size: 13px; background: var(--mint); box-shadow: 2px 2px 0 var(--ink); }
 .learn article button::before { content: "▶ "; font-size: 10px; }
 .learn .meta, .gallery .meta { white-space: normal; }
+@media (min-width: 901px) { .panel .learn, .panel .gallery { max-height: 40vh; overflow-y: auto; overscroll-behavior: contain; } }
+/* Tall screens: room for the footer too, so the page fits without a scrollbar. */
+@media (min-height: 1000px) and (min-width: 901px) { .studio { --stage-w: calc((100vh - 470px) * 4 / 3 + 40px); } }
+/* 1440p and up at 100% scaling: scale the whole studio, not just the canvas. Zoom does not shrink vh, so vh rules divide by it. */
+@media (min-width: 2200px) and (min-height: 1150px) {
+  html { zoom: 1.25; }
+  body { min-height: calc(100vh / 1.25); }
+  .studio { --stage-w: calc((100vh / 1.25 - 470px) * 4 / 3 + 40px); }
+  .panel .learn, .panel .gallery { max-height: calc(40vh / 1.25); }
+}
 
 /* ---------- Gallery: polaroids ---------- */
 .panel .gallery { background: var(--card-2); animation: rise .2s ease; }
@@ -219,11 +230,29 @@ button.round:hover:not(:disabled) { box-shadow: var(--hard-s); }
   .top { padding: 12px; gap: 10px; }
   .top h1 { font-size: 24px; }
   .tag { font-size: 13px; }
-  .actions { flex-wrap: nowrap; overflow-x: auto; margin: 0 -12px; padding: 2px 16px 8px 12px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 82%, transparent); mask-image: linear-gradient(90deg, #000 82%, transparent); }
-  .actions > * { flex: none; }
+  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .actions > * { min-width: 0; padding: 8px 6px; font-size: 13px; white-space: normal; line-height: 1.2; }
+  .actions > select { padding-right: 24px; background-position: right 8px center; }
   .studio { padding-inline: 14px; gap: 18px; }
   .transport { gap: 8px; }
   .transport .pill { display: none; }
+  .keys { display: none; }
+}
+/* Short screens (laptops, phones turned sideways): a sticky header would cover the canvas, so let it scroll away. */
+@media (max-height: 820px) { .top { position: static; } }
+/* Phones and small tablets turned sideways: compact header, panel beside the canvas, canvas fits the screen height. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .top { padding: 6px 12px; gap: 6px 12px; flex-wrap: nowrap; }
+  .logo { width: 32px; height: 32px; }
+  .top h1 { font-size: 20px; }
+  .tag, .divider { display: none; }
+  .actions { width: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .actions > * { padding: 5px 9px; font-size: 12.5px; }
+  .actions > select { padding-right: 26px; background-position: right 8px center; }
+  .studio { --stage-w: max(300px, calc((100vh - 40px) * 4 / 3)); grid-template-columns: 220px minmax(0, var(--stage-w)); gap: 14px; padding: 10px 14px 20px; }
+  .stage { order: 0; }
+  .stage > .prompt { order: 1; }
+  .panel section { padding: 10px; }
   .keys { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

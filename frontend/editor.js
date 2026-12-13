@@ -121,7 +121,7 @@ function sync() {
   $('download').disabled = !n || state.exporting;
   $('motion').hidden = !state.image; // S9 motions bend an image grid only
   canvas.className = state.tool === 'move' && state.a.length ? 'move' : playing ? 'playing' : state.tool === 'drag' ? 'drag' : '';
-  $('hint').textContent = state.a.length === 0 ? 'Draw a pose, load the butterfly, or upload an image'
+  $('hint').textContent = state.a.length === 0 ? 'Try a craft, upload a photo of your work, or draw a pose'
     : state.tool === 'move' && !state.move ? (playing || state.frames ? '' : state.image ? 'Drag the picture to where it should go' : 'Drag the drawing, or one stroke, to where it should go')
     : !hasB ? 'Duplicate A → B, then drag points in B'
     : (state.pose === 'b' && !state.frames && !state.loading) ? (state.image ? 'Drag grid points in B to bend the image, then Generate' : 'Drag points in B, then Generate') : '';
@@ -306,7 +306,7 @@ async function generate() {
     const body = await res.json().catch(() => null);
     if (id !== state.req) return; // pose changed while waiting: ignore stale response
     if (!res.ok) {
-      const msg = res.status < 500 && body?.error?.message ? body.error.message : "Couldn't reach the server. Your drawings are safe.";
+      const msg = res.status < 500 && body?.error?.message ? body.error.message : "Couldn't reach the server. Your work is safe.";
       return fail(msg);
     }
     state.frames = body.frames;
@@ -316,7 +316,7 @@ async function generate() {
     setStatus(`${body.frames.length - 2} in-betweens · ${state.easing} · playing`);
     play();
   } catch {
-    if (id === state.req) fail("Couldn't reach the server. Your drawings are safe.");
+    if (id === state.req) fail("Couldn't reach the server. Your work is safe.");
   }
 }
 function fail(msg) { state.loading = false; setStatus(msg, 'error'); sync(); }
@@ -348,7 +348,7 @@ $('scrub').oninput = (e) => {
 
 // ---------- preset (S4) ----------
 async function loadPreset() {
-  if (state.dirty && state.a.length && !confirm('Replace your drawings with the butterfly?')) return;
+  if (state.dirty && state.a.length && !confirm('Replace your work with the butterfly?')) return;
   state.retry = loadPreset;
   setStatus('Loading butterfly…', 'busy');
   try {
