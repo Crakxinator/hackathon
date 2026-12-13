@@ -6,7 +6,10 @@ Copy the sections you need into the submission form.
 FrameFlow
 
 ## Tagline (one line)
-Bring your handmade work to life: a free studio that turns a photo of your craft into a looping animation you can share.
+Bring your handmade work to life: a free studio where hobby artists turn a photo or sketch of what they made into a looping animation, and learn the basics of animation along the way.
+
+## Who it is for
+Hobby artists (knitters, weavers, painters, potters, sketchers) whose art pays in joy, not money. They don't need professional animation software; they want to show their work off and have fun learning how motion works. One-click motions get them a result immediately; dragging, poses A–D and the Learn lessons are there when they want to go further.
 
 ## Links
 - Live app: https://frameflow-7dij.onrender.com (free hosting: the first load after a quiet spell can take about 50 s)
@@ -18,6 +21,7 @@ Knitting, basket weaving, painting, pottery and sketching are rarely a source of
 ## What it does
 - **Bring a craft to life in one click.** Upload a photo of your work, or try the built-in woven basket, knitted scarf, watercolour or clay pot, then pick **Sway**, **Breathe**, **Wave** or **Flutter**.
 - **Move it.** Drag your drawing (or one part of it) and let go: it glides there on a loop.
+- **Tell a short story.** Add up to four poses (A, B, C, D) and they play in one loop, with the previous pose shown faintly while you edit.
 - **Bend it your way.** Drag points on a grid over the picture for your own motion. Choose smooth or linear timing and up to 48 in-between frames.
 - **Share it.** Download a looping GIF that plays anywhere, offline.
 - **Learn as you play.** Three 10-second lessons (slow in and out, arcs, squash and stretch) show why motion looks alive.

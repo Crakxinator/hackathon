@@ -91,3 +91,9 @@ export function centroid(pose, only = null) {
   if (!pts.length) return [W / 2, H / 2];
   return [pts.reduce((a, [x]) => a + x, 0) / pts.length, pts.reduce((a, [, y]) => a + y, 0) / pts.length];
 }
+
+// ---------- Poses A-D ----------
+export const KEYS = ['a', 'b', 'c', 'd'];
+export const prevKey = (k) => KEYS[KEYS.indexOf(k) - 1] ?? null;
+// Join per-pair frame lists (A->B, B->C, ...) into one sequence, dropping the duplicated joint poses.
+export const joinSegments = (segs) => segs.flatMap((frames, i) => (i ? frames.slice(1) : frames));
