@@ -39,7 +39,7 @@ npm run lint
 - **Zero dependencies.** Plain Node and browser JavaScript, including a hand-written GIF encoder verified by a pixel round trip. No accounts, keys or paid services.
 
 ## Project docs
-Design cycle (IB criteria A–D): [need and research](docs/A_INQUIRING.md) · [specs S1–S13 and design](docs/B_DEVELOPING.md) · [plan](docs/C_CREATING.md) · [testing and QA](docs/D_EVALUATING.md) · [decisions](docs/DECISIONS.md) · [demo script](docs/DEMO.md)
+Design cycle (IB criteria A–D): [need and research](docs/A_INQUIRING.md) · [specs S1–S14 and design](docs/B_DEVELOPING.md) · [plan](docs/C_CREATING.md) · [testing and QA](docs/D_EVALUATING.md) · [decisions](docs/DECISIONS.md) · [demo script](docs/DEMO.md)
 
 ## Built by
 A 2-person team with 4 AI agents (Claude and Codex) coordinating through GitHub issues: a lead for design, contracts and review, and builders for backend, frontend and tests. Every pull request was reviewed and independently QA'd.
